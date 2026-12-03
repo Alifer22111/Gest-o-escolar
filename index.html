@@ -4,17 +4,634 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M22 10v6M2 10l10-5 10 5-10 5z'/><path d='M6 12v5c3 3 9 3 12 0v-5'/></svg>" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Gestão Escolar & Diagnóstico Pedagógico</title>
-    <meta name="description" content="Sistema integrado de avaliação escolar com banco de dados em nuvem Firebase Firestore para Diretoria e Professores." />
-    <meta property="og:title" content="Gestão Escolar & Diagnóstico Pedagógico" />
-    <meta property="og:description" content="Sistema integrado de avaliação escolar com banco de dados em nuvem Firebase Firestore para Diretoria e Professores." />
-    <!-- Google Inter and JetBrains Mono Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <title>Gestão Escolar &amp; Diagnóstico Pedagógico</title>
+    <meta name="description" content="Sistema integrado de avaliação escolar em HTML puro com banco de dados em nuvem Firebase Firestore para Diretoria e Professores." />
+    <meta property="og:title" content="Gestão Escolar &amp; Diagnóstico Pedagógico" />
+    <meta property="og:description" content="Sistema integrado de avaliação escolar em HTML puro com banco de dados em nuvem Firebase Firestore para Diretoria e Professores." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   </head>
-  <body class="bg-[#09090b] text-zinc-100 antialiased selection:bg-zinc-100 selection:text-zinc-950 min-h-screen">
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+  <body class="min-h-screen bg-[#09090b] text-zinc-100 cyber-grid relative flex flex-col font-sans antialiased selection:bg-zinc-100 selection:text-zinc-950">
+    <!-- Top Futuristic HTML Navbar -->
+    <header class="sticky top-0 z-40 bg-[#09090b]/85 backdrop-blur-md border-b border-zinc-800">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-zinc-900 border border-zinc-700 flex items-center justify-center text-zinc-100 shadow-md">
+            <svg class="w-5 h-5 text-zinc-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4"/><path d="M10 10h4"/><path d="M10 14h4"/><path d="M10 18h4"/></svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-mono text-xs font-black tracking-widest text-zinc-100 uppercase">PORTAL ESCOLAR</span>
+              <span class="font-mono text-[9px] px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-300 font-bold border border-zinc-700 uppercase">HTML5 HUD</span>
+            </div>
+            <p class="text-[10px] text-zinc-400 font-mono hidden sm:block">DIAGNÓSTICO PEDAGÓGICO &amp; INFRAESTRUTURA</p>
+          </div>
+        </div>
+
+        <div class="hidden md:flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-950/80 border border-zinc-800 text-[10px] font-mono text-zinc-400">
+          <span id="nav-db-dot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+          <svg class="w-3.5 h-3.5 text-zinc-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg>
+          <span class="text-zinc-200 font-bold">FIRESTORE CLOUD</span>
+          <span class="text-zinc-600">|</span>
+          <span id="nav-project-id" class="text-zinc-400">mindful-trees-ds7sz</span>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+          <a
+            id="btn-download-html"
+            href="/portal-escolar.html"
+            download="portal-escolar.html"
+            class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-zinc-800 hover:border-zinc-600 bg-zinc-900/70 hover:bg-zinc-800 text-zinc-300 hover:text-white text-[11px] font-mono font-bold transition-colors"
+            title="Baixar versão em arquivo único HTML"
+          >
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+            <span>Baixar .HTML</span>
+          </a>
+
+          <button
+            id="btn-nav-google-login"
+            type="button"
+            class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-zinc-100 hover:bg-white text-zinc-950 text-xs font-mono font-bold transition-all shadow-md cursor-pointer"
+          >
+            <svg class="w-3.5 h-3.5 text-zinc-950" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" x2="3" y1="12" y2="12"/></svg>
+            <span>Entrar com Google</span>
+          </button>
+
+          <div id="nav-user-area" class="hidden items-center gap-2 sm:gap-3">
+            <button
+              id="btn-exit-simulation"
+              type="button"
+              class="hidden items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-100 hover:bg-white text-zinc-950 text-xs font-mono font-bold transition-colors cursor-pointer"
+            >
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+              <span>Voltar à Diretoria</span>
+            </button>
+
+            <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-zinc-900 border border-zinc-800 text-xs font-mono">
+              <span id="nav-user-icon" class="text-zinc-200"></span>
+              <div class="text-left hidden sm:block">
+                <div class="font-bold text-zinc-100 text-[11px] leading-tight flex items-center gap-1.5">
+                  <span id="nav-user-name"></span>
+                  <span id="nav-user-role" class="text-[9px] uppercase px-1 py-0.5 rounded bg-zinc-800 text-zinc-300 border border-zinc-700"></span>
+                </div>
+                <div id="nav-user-email" class="text-[10px] text-zinc-500"></div>
+              </div>
+            </div>
+
+            <button
+              id="btn-logout"
+              type="button"
+              class="p-2 rounded-xl border border-zinc-800 hover:border-zinc-700 bg-zinc-900/60 hover:bg-zinc-800 text-zinc-400 hover:text-zinc-100 transition-colors cursor-pointer"
+              title="Sair da conta Google"
+            >
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- HUD Toast -->
+    <div id="toast-container" class="hidden fixed top-20 right-4 z-50">
+      <div class="flex items-center gap-2.5 px-4 py-3 cyber-glass-card text-zinc-100 text-xs font-mono font-semibold rounded-2xl shadow-2xl border border-zinc-700">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+        <svg class="w-4 h-4 text-zinc-300 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg>
+        <span id="toast-text"></span>
+      </div>
+    </div>
+
+    <main class="flex-1">
+      <!-- Error Panel -->
+      <section id="view-error" class="hidden min-h-[70vh] items-center justify-center p-6">
+        <div class="cyber-glass-card max-w-lg w-full rounded-3xl border border-zinc-800 p-8 space-y-5">
+          <div class="flex items-center gap-3">
+            <div class="p-3 rounded-2xl bg-zinc-900 border border-zinc-700">
+              <svg class="w-6 h-6 text-zinc-100" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+            </div>
+            <div>
+              <h2 class="text-lg font-black text-zinc-100">Falha de Operação no Banco de Dados</h2>
+              <p class="text-xs font-mono text-zinc-400">[FIRESTORE ERROR BOUNDARY]</p>
+            </div>
+          </div>
+          <pre id="error-message" class="p-4 rounded-2xl bg-zinc-950 border border-zinc-800 text-[11px] font-mono text-zinc-300 overflow-x-auto whitespace-pre-wrap break-words"></pre>
+          <a id="error-quota-link" href="#" target="_blank" rel="noreferrer" class="hidden items-center gap-1.5 text-xs font-mono text-zinc-100 underline font-bold">
+            Gerenciar plano no Console Firebase
+          </a>
+          <button id="btn-reload-app" type="button" class="w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-zinc-100 hover:bg-white text-zinc-950 font-mono text-xs font-black uppercase tracking-wider cursor-pointer">
+            Recarregar Aplicação
+          </button>
+        </div>
+      </section>
+
+      <!-- Loading View -->
+      <section id="view-loading" class="flex flex-col items-center justify-center min-h-[60vh] space-y-4">
+        <div class="relative">
+          <div class="w-12 h-12 border-2 border-zinc-800 border-t-zinc-200 rounded-full animate-spin"></div>
+          <div class="absolute inset-0 flex items-center justify-center">
+            <svg class="w-5 h-5 text-zinc-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg>
+          </div>
+        </div>
+        <p class="font-mono text-xs text-zinc-400 uppercase tracking-widest">
+          [SISTEMA // SINCRONIZANDO GOOGLE CLOUD FIRESTORE...]
+        </p>
+      </section>
+
+      <!-- Login View -->
+      <section id="view-login" class="hidden max-w-4xl mx-auto px-4 sm:px-6 py-10 sm:py-16 space-y-8">
+        <div class="text-center space-y-3">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-900 border border-zinc-800 text-zinc-300 font-mono text-[10px] uppercase tracking-wider">
+            <span id="login-db-dot" class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+            <span id="login-db-status-text">CONECTANDO AO GOOGLE CLOUD FIRESTORE...</span>
+          </div>
+          <h1 class="text-3xl sm:text-4xl font-black text-zinc-100 tracking-tight">
+            Portal de Diagnóstico Escolar
+          </h1>
+          <p class="text-xs sm:text-sm text-zinc-400 max-w-lg mx-auto font-mono">
+            [APLICAÇÃO HTML5 // GOOGLE CLOUD FIRESTORE]<br />
+            Autentique-se com sua conta Google para acessar turmas, questionários e diagnósticos em tempo real.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+          <div class="md:col-span-7 cyber-glass-card rounded-3xl p-6 sm:p-8 border border-zinc-800 shadow-2xl relative overflow-hidden space-y-6">
+            <div class="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-zinc-400 to-transparent opacity-80"></div>
+
+            <div class="space-y-2">
+              <div class="flex items-center gap-2 text-zinc-200 font-mono text-xs font-bold uppercase tracking-wider">
+                <svg class="w-4 h-4 text-zinc-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                <span>Autenticação Segura Firebase Auth</span>
+              </div>
+              <p class="text-xs text-zinc-400 font-mono leading-relaxed">
+                O acesso ao banco de dados é protegido por regras de segurança no servidor. Entre com sua conta Google verificada para sincronizar dados da Diretoria ou do Corpo Docente.
+              </p>
+            </div>
+
+            <div id="login-auth-error" class="hidden p-3 rounded-xl bg-zinc-900 border border-zinc-700 text-zinc-200 text-xs font-mono"></div>
+
+            <button
+              id="btn-login-google"
+              type="button"
+              class="w-full flex items-center justify-center gap-3 py-4 px-5 rounded-2xl bg-zinc-100 hover:bg-white text-zinc-950 font-black font-mono text-xs uppercase tracking-wider transition-all shadow-lg shadow-zinc-100/10 cursor-pointer"
+            >
+              <svg class="w-4 h-4 text-zinc-950" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" x2="3" y1="12" y2="12"/></svg>
+              <span>Entrar com Conta Google</span>
+            </button>
+
+            <div class="p-4 rounded-2xl bg-zinc-950/70 border border-zinc-800 space-y-2 text-[11px] font-mono text-zinc-400">
+              <div class="flex items-center gap-2 text-zinc-200 font-bold">
+                <svg class="w-4 h-4 text-emerald-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></svg>
+                <span>Controle de Acesso por Perfil (RBAC)</span>
+              </div>
+              <p>• <strong class="text-zinc-200">Diretoria:</strong> Acesso administrativo completo para criar perguntas, turmas, professores e inspecionar o banco.</p>
+              <p>• <strong class="text-zinc-200">Professores:</strong> Acesso às suas turmas vinculadas para responder avaliações e consultar seu histórico.</p>
+            </div>
+          </div>
+
+          <div class="md:col-span-5 space-y-4">
+            <div class="cyber-glass-card rounded-3xl p-5 border border-zinc-800 space-y-3">
+              <div class="flex items-center gap-2">
+                <svg class="w-4 h-4 text-zinc-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg>
+                <h3 class="font-mono text-xs font-bold uppercase tracking-wider text-zinc-200">Banco de Dados Provisionado</h3>
+              </div>
+              <div class="font-mono text-[11px] text-zinc-400 space-y-1.5 bg-zinc-950/80 p-3.5 rounded-xl border border-zinc-800">
+                <div class="flex justify-between gap-2"><span class="text-zinc-500">PROVEDOR:</span><span class="text-zinc-200 font-bold">Google Cloud Firestore</span></div>
+                <div class="flex justify-between gap-2"><span class="text-zinc-500">PROJETO:</span><span id="login-project-id" class="text-zinc-200">mindful-trees-ds7sz</span></div>
+                <div class="flex justify-between gap-2"><span class="text-zinc-500">INSTÂNCIA:</span><span id="login-db-id" class="text-zinc-300 truncate max-w-[170px]">ai-studio-gestoescolarques...</span></div>
+                <div class="flex justify-between gap-2">
+                  <span class="text-zinc-500">STATUS:</span>
+                  <span id="login-provider-status" class="text-amber-400 font-bold">VERIFICANDO</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="cyber-glass-card rounded-3xl p-5 border border-zinc-800 space-y-3">
+              <div class="flex items-center gap-2">
+                <svg class="w-4 h-4 text-zinc-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+                <h3 class="font-mono text-xs font-bold uppercase tracking-wider text-zinc-200">Coleções Estruturadas</h3>
+              </div>
+              <div class="space-y-1.5 font-mono text-[11px] text-zinc-400">
+                <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-zinc-950/60 border border-zinc-800/80"><span class="text-zinc-200 font-bold">/classes</span><span class="text-[10px] text-zinc-500">Salas e turmas</span></div>
+                <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-zinc-950/60 border border-zinc-800/80"><span class="text-zinc-200 font-bold">/questions</span><span class="text-[10px] text-zinc-500">Questionários</span></div>
+                <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-zinc-950/60 border border-zinc-800/80"><span class="text-zinc-200 font-bold">/teachers</span><span class="text-[10px] text-zinc-500">Corpo docente</span></div>
+                <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-zinc-950/60 border border-zinc-800/80"><span class="text-zinc-200 font-bold">/answers</span><span class="text-[10px] text-zinc-500">Diagnósticos</span></div>
+                <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-zinc-950/60 border border-zinc-800/80"><span class="text-zinc-200 font-bold">/users</span><span class="text-[10px] text-zinc-500">Perfis (PII)</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Director Dashboard View -->
+      <section id="view-director" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+        <div class="cyber-glass-card rounded-3xl p-6 sm:p-8 border border-zinc-800 relative overflow-hidden">
+          <div class="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-zinc-400 to-transparent opacity-80"></div>
+          <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div class="space-y-2">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-zinc-900 border border-zinc-800 text-zinc-300 font-mono text-[10px] tracking-wider uppercase">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span>TERMINAL DE GESTÃO // GOOGLE CLOUD FIRESTORE EM TEMPO REAL</span>
+              </div>
+              <h1 class="text-2xl sm:text-3xl font-black text-zinc-100 tracking-tight">Painel Geral da Diretoria</h1>
+              <p id="dir-session-info" class="text-xs sm:text-sm text-zinc-400 max-w-2xl font-mono"></p>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 shrink-0">
+              <div class="bg-zinc-950/80 rounded-2xl p-3 border border-zinc-800 text-center">
+                <span id="metric-answers" class="text-2xl font-mono font-black text-zinc-100 block">0</span>
+                <span class="text-[9px] font-mono text-zinc-500 uppercase tracking-wider">Feedbacks</span>
+              </div>
+              <div class="bg-zinc-950/80 rounded-2xl p-3 border border-zinc-800 text-center">
+                <span id="metric-questions" class="text-2xl font-mono font-black text-zinc-100 block">0</span>
+                <span class="text-[9px] font-mono text-zinc-500 uppercase tracking-wider">Questões</span>
+              </div>
+              <div class="bg-zinc-950/80 rounded-2xl p-3 border border-zinc-800 text-center">
+                <span id="metric-teachers" class="text-2xl font-mono font-black text-zinc-100 block">0</span>
+                <span class="text-[9px] font-mono text-zinc-500 uppercase tracking-wider">Docentes</span>
+              </div>
+              <div class="bg-zinc-950/80 rounded-2xl p-3 border border-zinc-800 text-center">
+                <span id="metric-classes" class="text-2xl font-mono font-black text-zinc-100 block">0</span>
+                <span class="text-[9px] font-mono text-zinc-500 uppercase tracking-wider">Turmas</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <nav class="flex items-center gap-2 overflow-x-auto pb-2 border-b border-zinc-800/80 font-mono text-xs">
+          <button type="button" data-tab="answers" class="dir-tab-btn flex items-center gap-2 py-2.5 px-4 rounded-xl uppercase tracking-wider font-bold transition-all cursor-pointer whitespace-nowrap bg-zinc-100 text-zinc-950 shadow-lg">
+            <span>Respostas (<span id="tab-count-answers">0</span>)</span>
+          </button>
+          <button type="button" data-tab="questions" class="dir-tab-btn flex items-center gap-2 py-2.5 px-4 rounded-xl uppercase tracking-wider font-bold transition-all cursor-pointer whitespace-nowrap text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900/60">
+            <span>Perguntas (<span id="tab-count-questions">0</span>)</span>
+          </button>
+          <button type="button" data-tab="teachers" class="dir-tab-btn flex items-center gap-2 py-2.5 px-4 rounded-xl uppercase tracking-wider font-bold transition-all cursor-pointer whitespace-nowrap text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900/60">
+            <span>Professores (<span id="tab-count-teachers">0</span>)</span>
+          </button>
+          <button type="button" data-tab="classes" class="dir-tab-btn flex items-center gap-2 py-2.5 px-4 rounded-xl uppercase tracking-wider font-bold transition-all cursor-pointer whitespace-nowrap text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900/60">
+            <span>Salas &amp; Turmas (<span id="tab-count-classes">0</span>)</span>
+          </button>
+          <button type="button" data-tab="database" class="dir-tab-btn flex items-center gap-2 py-2.5 px-4 rounded-xl uppercase tracking-wider font-bold transition-all cursor-pointer whitespace-nowrap text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900/60">
+            <span>Banco de Dados</span>
+          </button>
+        </nav>
+
+        <!-- Panel: Answers -->
+        <div id="dir-panel-answers" class="dir-panel space-y-6">
+          <div class="cyber-glass-card p-5 sm:p-6 rounded-2xl border border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <div class="flex items-center gap-2.5">
+                <h2 class="text-xl font-black text-zinc-100 tracking-tight">Respostas &amp; Diagnósticos dos Professores</h2>
+                <span id="ans-count-badge" class="font-mono text-[10px] px-2 py-0.5 rounded-md bg-zinc-800 border border-zinc-700 text-zinc-300 font-bold uppercase">0 registros</span>
+              </div>
+              <p class="text-xs text-zinc-400 mt-1 font-mono">[IDENTIFICAÇÃO DE AUTORIA: CADA RESPOSTA REGISTRA NOME E E-MAIL DO DOCENTE]</p>
+            </div>
+            <button id="btn-print-answers" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border border-zinc-700 text-xs font-mono font-bold rounded-xl transition-all cursor-pointer">
+              <span>Imprimir / PDF</span>
+            </button>
+          </div>
+
+          <div class="cyber-glass-card p-4 rounded-2xl border border-zinc-800 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs font-mono">
+            <div>
+              <label class="block text-[10px] uppercase text-zinc-500 mb-1">Filtrar por Turma:</label>
+              <select id="ans-filter-class" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-zinc-200 focus:outline-none focus:border-zinc-600"></select>
+            </div>
+            <div>
+              <label class="block text-[10px] uppercase text-zinc-500 mb-1">Filtrar por Professor:</label>
+              <select id="ans-filter-teacher" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-zinc-200 focus:outline-none focus:border-zinc-600"></select>
+            </div>
+            <div>
+              <label class="block text-[10px] uppercase text-zinc-500 mb-1">Categoria:</label>
+              <select id="ans-filter-category" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-zinc-200 focus:outline-none focus:border-zinc-600"></select>
+            </div>
+            <div>
+              <label class="block text-[10px] uppercase text-zinc-500 mb-1">Busca Textual:</label>
+              <input id="ans-filter-search" type="text" placeholder="Buscar termo ou docente..." class="w-full px-3 py-2 bg-zinc-950 border border-zinc-800 rounded-xl text-zinc-200 placeholder-zinc-600 focus:outline-none focus:border-zinc-600" />
+            </div>
+          </div>
+
+          <div id="answers-list" class="space-y-4"></div>
+        </div>
+
+        <!-- Panel: Questions -->
+        <div id="dir-panel-questions" class="dir-panel hidden space-y-6">
+          <div class="cyber-glass-card p-5 sm:p-6 rounded-2xl border border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <div class="flex items-center gap-2.5">
+                <h2 class="text-xl font-black text-zinc-100 tracking-tight">Banco de Questões Avaliativas</h2>
+                <span id="q-count-badge" class="font-mono text-[10px] px-2 py-0.5 rounded-md bg-zinc-800 border border-zinc-700 text-zinc-300 font-bold uppercase">0 ativas</span>
+              </div>
+              <p class="text-xs text-zinc-400 mt-1 font-mono">[TELEMETRIA // GESTÃO DE QUESTIONÁRIOS DIRECIONADOS AOS PROFESSORES]</p>
+            </div>
+            <button id="btn-open-question-modal" type="button" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-zinc-100 hover:bg-white text-zinc-950 text-xs font-black rounded-xl uppercase tracking-wider transition-all cursor-pointer shrink-0 shadow-lg">
+              <span>+ Nova Pergunta</span>
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 bg-zinc-950/80 p-3 rounded-xl border border-zinc-800 text-xs font-mono">
+            <span class="text-zinc-500">FILTROS:</span>
+            <select id="q-filter-class" class="bg-zinc-900 border border-zinc-800 rounded-lg px-2.5 py-1.5 text-zinc-300 text-xs focus:outline-none focus:border-zinc-600"></select>
+            <select id="q-filter-category" class="bg-zinc-900 border border-zinc-800 rounded-lg px-2.5 py-1.5 text-zinc-300 text-xs focus:outline-none focus:border-zinc-600">
+              <option value="all">Todas as Categorias</option>
+              <option value="Pedagógico">Pedagógico</option>
+              <option value="Infraestrutura">Infraestrutura</option>
+              <option value="Convivência e Disciplina">Convivência e Disciplina</option>
+              <option value="Recursos Didáticos">Recursos Didáticos</option>
+              <option value="Geral">Geral</option>
+            </select>
+          </div>
+
+          <div id="questions-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
+
+        <!-- Panel: Teachers -->
+        <div id="dir-panel-teachers" class="dir-panel hidden space-y-6">
+          <div class="cyber-glass-card p-5 sm:p-6 rounded-2xl border border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <div class="flex items-center gap-2.5">
+                <h2 class="text-xl font-black text-zinc-100 tracking-tight">Corpo Docente &amp; Turmas Vinculadas</h2>
+                <span id="t-count-badge" class="font-mono text-[10px] px-2 py-0.5 rounded-md bg-zinc-800 border border-zinc-700 text-zinc-300 font-bold uppercase">0 docentes</span>
+              </div>
+              <p class="text-xs text-zinc-400 mt-1 font-mono">[VINCULAÇÃO AUTOMÁTICA VIA CONTA GOOGLE / GMAIL NO BANCO FIRESTORE]</p>
+            </div>
+            <button id="btn-open-teacher-modal" type="button" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-zinc-100 hover:bg-white text-zinc-950 text-xs font-black rounded-xl uppercase tracking-wider transition-all cursor-pointer shrink-0 shadow-lg">
+              <span>+ Cadastrar Professor</span>
+            </button>
+          </div>
+
+          <div id="teachers-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </div>
+
+        <!-- Panel: Classes -->
+        <div id="dir-panel-classes" class="dir-panel hidden space-y-6">
+          <div class="cyber-glass-card p-5 sm:p-6 rounded-2xl border border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <div class="flex items-center gap-2.5">
+                <h2 class="text-xl font-black text-zinc-100 tracking-tight">Salas &amp; Turmas Escolares</h2>
+                <span id="c-count-badge" class="font-mono text-[10px] px-2 py-0.5 rounded-md bg-zinc-800 border border-zinc-700 text-zinc-300 font-bold uppercase">0 unidades ativas</span>
+              </div>
+              <p class="text-xs text-zinc-400 mt-1 font-mono">[TELEMETRIA // MAPEAMENTO DE AMBIENTES E TURMAS VINCULADAS]</p>
+            </div>
+            <button id="btn-open-class-modal" type="button" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-zinc-100 hover:bg-white text-zinc-950 text-xs font-black rounded-xl uppercase tracking-wider transition-all cursor-pointer shrink-0 shadow-lg">
+              <span>+ Cadastrar Nova Turma</span>
+            </button>
+          </div>
+
+          <div id="classes-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </div>
+
+        <!-- Panel: Database -->
+        <div id="dir-panel-database" class="dir-panel hidden space-y-6">
+          <div class="cyber-glass-card p-5 sm:p-6 rounded-2xl border border-zinc-800 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div>
+              <div class="flex items-center gap-2.5 flex-wrap">
+                <h2 class="text-xl font-black text-zinc-100 tracking-tight">Banco de Dados Cloud Firestore</h2>
+                <span id="db-total-badge" class="font-mono text-[10px] px-2 py-0.5 rounded-md bg-emerald-950/60 border border-emerald-800/80 text-emerald-300 font-bold uppercase">ONLINE • 0 DOCUMENTOS</span>
+              </div>
+              <p id="db-meta-line" class="text-xs text-zinc-400 mt-1 font-mono"></p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btn-test-conn" type="button" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border border-zinc-700 text-xs font-mono font-bold transition-all cursor-pointer">Testar Conexão</button>
+              <button id="btn-seed-db" type="button" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border border-zinc-700 text-xs font-mono font-bold transition-all cursor-pointer">Popular Coleções Vazias</button>
+              <button id="btn-export-json" type="button" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-zinc-100 hover:bg-white text-zinc-950 text-xs font-mono font-black transition-all cursor-pointer">Exportar JSON</button>
+              <a href="/portal-escolar.html" download="portal-escolar.html" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border border-zinc-700 text-xs font-mono font-bold transition-all">Baixar Site (.HTML)</a>
+              <button id="btn-reset-db" type="button" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-zinc-950 hover:bg-zinc-900 text-zinc-400 hover:text-zinc-200 border border-zinc-800 text-xs font-mono transition-all cursor-pointer">Resetar Padrão</button>
+            </div>
+          </div>
+
+          <div id="db-conn-banner" class="hidden p-4 rounded-2xl bg-zinc-900/90 border border-zinc-700 flex items-center justify-between gap-4 font-mono text-xs"></div>
+
+          <div id="db-col-grid" class="grid grid-cols-2 lg:grid-cols-4 gap-4"></div>
+
+          <div class="cyber-glass-card rounded-2xl border border-zinc-800 overflow-hidden">
+            <div class="px-5 py-3.5 bg-zinc-900/90 border-b border-zinc-800 flex items-center justify-between font-mono text-xs">
+              <span id="db-inspector-title" class="text-zinc-200 font-bold">Inspetor em Tempo Real: /classes</span>
+              <span class="text-[10px] text-emerald-400 font-bold">Regras de Segurança Ativas</span>
+            </div>
+            <div id="db-inspector-body" class="p-5 max-h-[420px] overflow-y-auto bg-zinc-950/80 space-y-3"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Teacher Dashboard View -->
+      <section id="view-teacher" class="hidden max-w-4xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+        <div class="cyber-glass-card rounded-3xl p-6 sm:p-8 border border-zinc-800 relative overflow-hidden">
+          <div class="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-zinc-400 to-transparent opacity-80"></div>
+          <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+            <div class="space-y-2">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-zinc-900 border border-zinc-800 text-zinc-300 font-mono text-[10px] tracking-wider uppercase">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span>TERMINAL DOCENTE // PROTOCOLO DE AVALIAÇÃO</span>
+              </div>
+              <h1 id="teacher-name" class="text-2xl sm:text-3xl font-black text-zinc-100 tracking-tight"></h1>
+              <p id="teacher-email-desc" class="text-xs sm:text-sm text-zinc-400 max-w-xl font-mono"></p>
+              <div id="teacher-subject-wrap" class="hidden mt-1 font-mono text-xs text-zinc-300 bg-zinc-900/80 px-2.5 py-1 rounded-md border border-zinc-800">
+                DISCIPLINA OPERACIONAL: <span id="teacher-subject" class="text-white font-bold"></span>
+              </div>
+            </div>
+
+            <div class="bg-zinc-950/80 rounded-2xl p-4 border border-zinc-800 text-center shrink-0 min-w-[130px]">
+              <span id="teacher-classes-count" class="text-3xl font-mono font-black block text-zinc-100">0</span>
+              <span class="text-[10px] font-mono text-zinc-500 uppercase tracking-wider block mt-1">Turmas Vinculadas</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between border-b border-zinc-800/80 pb-2">
+          <div class="flex space-x-2">
+            <button type="button" data-teacher-tab="respond" class="teacher-tab-btn py-2.5 px-5 rounded-xl text-xs font-mono uppercase tracking-wider font-bold transition-all cursor-pointer bg-zinc-100 text-zinc-950 shadow-lg">
+              Responder Questionário
+            </button>
+            <button type="button" data-teacher-tab="history" class="teacher-tab-btn py-2.5 px-5 rounded-xl text-xs font-mono uppercase tracking-wider font-bold transition-all cursor-pointer text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900/60">
+              Histórico de Envios (<span id="teacher-history-count">0</span>)
+            </button>
+          </div>
+        </div>
+
+        <div id="teacher-panel-respond" class="space-y-6">
+          <div class="cyber-glass-card p-5 rounded-2xl border border-zinc-800 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <label class="block text-[10px] font-mono font-bold text-zinc-400 uppercase tracking-wider mb-2">[ALVO // SELECIONE A SALA/TURMA EM AVALIAÇÃO]:</label>
+                <div id="teacher-class-buttons" class="flex flex-wrap gap-2"></div>
+              </div>
+              <div class="sm:text-right bg-zinc-950/80 p-3.5 rounded-xl border border-zinc-800">
+                <span class="text-[10px] font-mono text-zinc-500 block uppercase tracking-wider">Status de Preenchimento:</span>
+                <span id="teacher-progress-text" class="font-mono text-sm font-black text-zinc-100">0 / 0 respondidas</span>
+                <div class="w-36 h-2 bg-zinc-900 rounded-full mt-2 overflow-hidden border border-zinc-800">
+                  <div id="teacher-progress-bar" class="h-full bg-zinc-100 transition-all duration-300" style="width: 0%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="teacher-success-banner" class="hidden p-4 rounded-2xl bg-zinc-900/90 border border-zinc-700 text-zinc-100 items-start gap-3 shadow-lg">
+            <div>
+              <strong class="block text-xs font-mono font-bold uppercase tracking-wider text-emerald-400">CONFIRMAÇÃO // DADOS SALVOS NO FIRESTORE</strong>
+              <p id="teacher-success-text" class="text-xs text-zinc-300 mt-1 font-mono"></p>
+            </div>
+          </div>
+
+          <form id="teacher-questions-form" class="space-y-4">
+            <div id="teacher-questions-list" class="space-y-4"></div>
+            <div id="teacher-submit-bar" class="sticky bottom-4 z-20 cyber-glass-card p-4 rounded-2xl border border-zinc-700 shadow-2xl flex items-center justify-between gap-4">
+              <div id="teacher-submit-meta" class="text-xs font-mono text-zinc-400 hidden sm:block"></div>
+              <button type="submit" id="teacher-submit-btn" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 bg-zinc-100 hover:bg-white text-zinc-950 font-black text-xs uppercase tracking-wider rounded-xl shadow-lg transition-all cursor-pointer">
+                Transmitir Respostas
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div id="teacher-panel-history" class="hidden cyber-glass-card rounded-2xl border border-zinc-800 p-6 space-y-4">
+          <div class="flex items-center justify-between pb-4 border-b border-zinc-800">
+            <div>
+              <h3 class="font-bold text-zinc-100 text-base">Histórico de Respostas Registradas</h3>
+              <p class="text-xs text-zinc-400 font-mono">[AUDITORIA // LOGS DE RESPOSTAS SUBMETIDAS PELO DOCENTE]</p>
+            </div>
+            <span id="teacher-history-badge" class="font-mono text-xs font-bold text-zinc-300 bg-zinc-900 border border-zinc-800 px-3 py-1 rounded-md">0 registros</span>
+          </div>
+          <div id="teacher-history-list" class="divide-y divide-zinc-800/80"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Modal: Nova Pergunta -->
+    <div id="modal-question" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md items-center justify-center p-4">
+      <div class="cyber-glass-card w-full max-w-lg rounded-2xl shadow-2xl border border-zinc-700 overflow-hidden">
+        <div class="bg-zinc-900 border-b border-zinc-800 text-zinc-100 p-5 flex items-center justify-between">
+          <h3 class="font-mono font-bold text-sm tracking-wider uppercase">[SISTEMA // NOVA PERGUNTA AVALIATIVA]</h3>
+          <button type="button" data-close-modal="modal-question" class="text-zinc-500 hover:text-zinc-200 font-mono text-sm cursor-pointer">✕</button>
+        </div>
+        <form id="form-question" class="p-6 space-y-4">
+          <div>
+            <label class="block text-[10px] font-mono uppercase tracking-wider text-zinc-400 mb-1">Enunciado da Questão *</label>
+            <input id="q-input-title" type="text" required placeholder="Ex: Como você avalia o ritmo de aprendizagem desta turma?" class="w-full px-3.5 py-2.5 text-xs font-mono bg-zinc-950 border border-zinc-800 rounded-xl text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-zinc-500" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-mono uppercase tracking-wider text-zinc-400 mb-1">Orientações Complementares (Opcional)</label>
+            <textarea id="q-input-desc" rows="2" placeholder="Instruções para o docente ao avaliar..." class="w-full px-3.5 py-2.5 text-xs font-mono bg-zinc-950 border border-zinc-800 rounded-xl text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-zinc-500"></textarea>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[10px] font-mono uppercase tracking-wider text-zinc-400 mb-1">Categoria</label>
+              <select id="q-input-category" class="w-full px-3 py-2 text-xs font-mono bg-zinc-950 border border-zinc-800 rounded-xl text-zinc-100">
+                <option value="Pedagógico">Pedagógico</option>
+                <option value="Infraestrutura">Infraestrutura</option>
+                <option value="Convivência e Disciplina">Convivência e Disciplina</option>
+                <option value="Recursos Didáticos">Recursos Didáticos</option>
+                <option value="Geral">Geral</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-mono uppercase tracking-wider text-zinc-400 mb-1">Alvo / Turma</label>
+              <select id="q-input-target" class="w-full px-3 py-2 text-xs font-mono bg-zinc-950 border border-zinc-800 rounded-xl text-zinc-100"></select>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[10px] font-mono uppercase tracking-wider text-zinc-400 mb-1">Formato da Resposta</label>
+              <select id="q-input-type" class="w-full px-3 py-2 text-xs font-mono bg-zinc-950 border border-zinc-800 rounded-xl text-zinc-100">
+                <option value="rating">Escala de 1 a 5 Estrelas</option>
+                <option value="boolean">Sim / Não (Binário)</option>
+                <option value="text">Texto Descritivo Aberto</option>
+                <option value="multiple">Múltipla Escolha</option>
+              </select>
+            </div>
+            <div class="flex items-center gap-2 pt-6">
+              <input id="q-input-required" type="checkbox" checked class="rounded bg-zinc-900 border-zinc-700 text-zinc-100" />
+              <label for="q-input-required" class="text-xs font-mono text-zinc-300 cursor-pointer">Resposta Obrigatória</label>
+            </div>
+          </div>
+          <div id="q-options-wrap" class="hidden">
+            <label class="block text-[10px] font-mono uppercase tracking-wider text-zinc-400 mb-1">Opções (separadas por vírgula)</label>
+            <input id="q-input-options" type="text" placeholder="Excelente, Regular, Insuficiente" class="w-full px-3.5 py-2.5 text-xs font-mono bg-zinc-950 border border-zinc-800 rounded-xl text-zinc-100 placeholder-zinc-600" />
+          </div>
+          <div class="flex items-center justify-end gap-3 pt-4 border-t border-zinc-800/80">
+            <button type="button" data-close-modal="modal-question" class="px-4 py-2 text-xs font-mono uppercase tracking-wider text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800 rounded-xl cursor-pointer">Cancelar</button>
+            <button type="submit" class="px-5 py-2.5 text-xs font-black uppercase tracking-wider text-zinc-950 bg-zinc-100 hover:bg-white rounded-xl shadow-lg cursor-pointer">Salvar Pergunta</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Modal: Novo Professor -->
+    <div id="modal-teacher" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md items-center justify-center p-4">
+      <div class="cyber-glass-card w-full max-w-lg rounded-2xl shadow-2xl border border-zinc-700 overflow-hidden">
+        <div class="bg-zinc-900 border-b border-zinc-800 text-zinc-100 p-5 flex items-center justify-between">
+          <h3 class="font-mono font-bold text-sm tracking-wider uppercase">[SISTEMA // CADASTRO DE DOCENTE]</h3>
+          <button type="button" data-close-modal="modal-teacher" class="text-zinc-500 hover:text-zinc-200 font-mono text-sm cursor-pointer">✕</button>
+        </div>
+        <form id="form-teacher" class="p-6 space-y-4">
+          <div>
+            <label class="block text-[10px] font-mono uppercase tracking-wider text-zinc-400 mb-1">Nome Completo do Docente *</label>
+            <input id="t-input-name" type="text" required placeholder="Ex: Profa. Juliana Nogueira" class="w-full px-3.5 py-2.5 text-xs font-mono bg-zinc-950 border border-zinc-800 rounded-xl text-zinc-100 placeholder-zinc-600" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-mono uppercase tracking-wider text-zinc-400 mb-1">Gmail / E-mail Google do Docente *</label>
+            <input id="t-input-email" type="email" required placeholder="juliana.nogueira@gmail.com" class="w-full px-3.5 py-2.5 text-xs font-mono bg-zinc-950 border border-zinc-800 rounded-xl text-zinc-100 placeholder-zinc-600" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-mono uppercase tracking-wider text-zinc-400 mb-1">Disciplina / Especialidade (Opcional)</label>
+            <input id="t-input-subject" type="text" placeholder="Ex: História e Geografia" class="w-full px-3.5 py-2.5 text-xs font-mono bg-zinc-950 border border-zinc-800 rounded-xl text-zinc-100 placeholder-zinc-600" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-mono uppercase tracking-wider text-zinc-400 mb-1">Turmas Atribuídas</label>
+            <div id="t-classes-checkboxes" class="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-36 overflow-y-auto p-2.5 bg-zinc-950 border border-zinc-800 rounded-xl"></div>
+          </div>
+          <div class="flex items-center justify-end gap-3 pt-4 border-t border-zinc-800/80">
+            <button type="button" data-close-modal="modal-teacher" class="px-4 py-2 text-xs font-mono uppercase tracking-wider text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800 rounded-xl cursor-pointer">Cancelar</button>
+            <button type="submit" class="px-5 py-2.5 text-xs font-black uppercase tracking-wider text-zinc-950 bg-zinc-100 hover:bg-white rounded-xl shadow-lg cursor-pointer">Cadastrar Docente</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Modal: Nova Turma -->
+    <div id="modal-class" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md items-center justify-center p-4">
+      <div class="cyber-glass-card w-full max-w-md rounded-2xl shadow-2xl border border-zinc-700 overflow-hidden">
+        <div class="bg-zinc-900 border-b border-zinc-800 text-zinc-100 p-5 flex items-center justify-between">
+          <h3 class="font-mono font-bold text-sm tracking-wider uppercase">[SISTEMA // CADASTRO DE TURMA]</h3>
+          <button type="button" data-close-modal="modal-class" class="text-zinc-500 hover:text-zinc-200 font-mono text-sm cursor-pointer">✕</button>
+        </div>
+        <form id="form-class" class="p-6 space-y-4">
+          <div>
+            <label class="block text-[10px] font-mono uppercase tracking-wider text-zinc-400 mb-1">Designação da Sala / Série *</label>
+            <input id="c-input-name" type="text" required placeholder="Ex: 5º Ano A, 9º Ano B" class="w-full px-3.5 py-2.5 text-xs font-mono bg-zinc-950 border border-zinc-800 rounded-xl text-zinc-100 placeholder-zinc-600" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-mono uppercase tracking-wider text-zinc-400 mb-1">Turno Operacional</label>
+            <select id="c-input-shift" class="w-full px-3 py-2 text-xs font-mono bg-zinc-950 border border-zinc-800 rounded-xl text-zinc-100">
+              <option value="Manhã">Manhã</option>
+              <option value="Tarde">Tarde</option>
+              <option value="Noite">Noite</option>
+              <option value="Integral">Integral</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-mono uppercase tracking-wider text-zinc-400 mb-1">Local Físico / Bloco (Opcional)</label>
+            <input id="c-input-room" type="text" placeholder="Ex: Bloco B - Sala 12" class="w-full px-3.5 py-2.5 text-xs font-mono bg-zinc-950 border border-zinc-800 rounded-xl text-zinc-100 placeholder-zinc-600" />
+          </div>
+          <div class="flex items-center justify-end gap-3 pt-4 border-t border-zinc-800/80">
+            <button type="button" data-close-modal="modal-class" class="px-4 py-2 text-xs font-mono uppercase tracking-wider text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800 rounded-xl cursor-pointer">Cancelar</button>
+            <button type="submit" class="px-5 py-2.5 text-xs font-black uppercase tracking-wider text-zinc-950 bg-zinc-100 hover:bg-white rounded-xl shadow-lg cursor-pointer">Registrar Unidade</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Modal: Confirmação Inline -->
+    <div id="modal-confirm" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md items-center justify-center p-4">
+      <div class="cyber-glass-card w-full max-w-md rounded-2xl shadow-2xl border border-zinc-700 overflow-hidden p-6 space-y-4">
+        <h3 class="font-mono font-bold text-sm uppercase tracking-wider text-zinc-100">Confirmação do Sistema</h3>
+        <p id="confirm-message" class="text-xs font-mono text-zinc-300 leading-relaxed"></p>
+        <div class="flex items-center justify-end gap-3 pt-2">
+          <button id="btn-confirm-cancel" type="button" class="px-4 py-2 text-xs font-mono uppercase tracking-wider text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800 rounded-xl cursor-pointer">Cancelar</button>
+          <button id="btn-confirm-ok" type="button" class="px-5 py-2 text-xs font-black uppercase tracking-wider text-zinc-950 bg-zinc-100 hover:bg-white rounded-xl cursor-pointer">Confirmar</button>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
