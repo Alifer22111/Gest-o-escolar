@@ -2,13 +2,26 @@ export type UserRole = 'diretor' | 'professor';
 
 export interface User {
   id: string;
+  uid?: string;
   name: string;
   email: string;
   role: UserRole;
-  password?: string;
-  salas?: string[]; // Salas atribuídas (se for professor)
-  subject?: string; // Disciplina ministrada
+  salas?: string[];
+  subject?: string;
   createdAt: string;
+  updatedAt?: string;
+}
+
+export interface TeacherRecord {
+  id: string;
+  name: string;
+  email: string;
+  salas: string[];
+  subject?: string;
+  isActive: boolean;
+  createdBy: string;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export type QuestionType = 'text' | 'rating' | 'boolean' | 'multiple';
@@ -18,11 +31,13 @@ export interface Question {
   title: string;
   description?: string;
   category: string;
-  targetClass: string; // 'all' ou nome da sala ex: '6º Ano A'
+  targetClass: string;
   type: QuestionType;
-  options?: string[]; // Para tipo 'multiple'
+  options?: string[];
   required: boolean;
+  isActive?: boolean;
   createdAt: string;
+  updatedAt?: string;
   createdBy: string;
 }
 
@@ -33,9 +48,10 @@ export interface Answer {
   questionType: QuestionType;
   questionCategory: string;
   teacherId: string;
+  teacherUid: string;
   teacherName: string;
   teacherEmail: string;
-  targetClass: string; // A sala sobre a qual o professor está respondendo
+  targetClass: string;
   value: string | number | boolean;
   comment?: string;
   submittedAt: string;
@@ -47,4 +63,8 @@ export interface ClassRoom {
   name: string;
   shift: 'Manhã' | 'Tarde' | 'Noite' | 'Integral';
   roomNumber?: string;
+  isActive?: boolean;
+  createdBy?: string;
+  createdAt?: string;
+  updatedAt?: string;
 }

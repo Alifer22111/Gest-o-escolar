@@ -1,24 +1,12 @@
 import React, { useState, useMemo } from 'react';
 import { User, Question, Answer, ClassRoom } from '../../types';
-import { 
-  GraduationCap, 
-  Send, 
-  CheckCircle2, 
-  Star, 
-  AlignLeft, 
-  School, 
-  History, 
-  Check, 
-  Sparkles, 
-  AlertCircle,
+import {
+  Send,
+  CheckCircle2,
+  Star,
+  History,
   HelpCircle,
-  Clock,
   BookOpen,
-  Terminal,
-  Cpu,
-  Radio,
-  Layers,
-  ChevronRight
 } from 'lucide-react';
 
 interface TeacherDashboardProps {
@@ -26,7 +14,22 @@ interface TeacherDashboardProps {
   questions: Question[];
   classes: ClassRoom[];
   teacherAnswers: Answer[];
-  onSaveAnswers: (answers: Answer[]) => Promise<void>;
+  onSaveAnswers: (
+    answers: Array<{
+      id?: string;
+      isExisting?: boolean;
+      questionId: string;
+      questionTitle: string;
+      questionType: Question['type'];
+      questionCategory: string;
+      teacherId: string;
+      teacherName: string;
+      teacherEmail: string;
+      targetClass: string;
+      value: string | number | boolean;
+      comment?: string;
+    }>
+  ) => Promise<void>;
 }
 
 export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
@@ -48,13 +51,21 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [successToast, setSuccessToast] = useState<string | null>(null);
 
+  React.useEffect(() => {
+    if (teacherClasses.length > 0 && !teacherClasses.includes(selectedClass)) {
+      setSelectedClass(teacherClasses[0]);
+    }
+  }, [teacherClasses, selectedClass]);
+
   const applicableQuestions = useMemo(() => {
     return questions.filter(
       (q) => q.targetClass === 'all' || q.targetClass === selectedClass
     );
   }, [questions, selectedClass]);
 
-  const [draftValues, setDraftValues] = useState<Record<string, { value: string | number | boolean; comment?: string }>>({});
+  const [draftValues, setDraftValues] = useState<
+    Record<string, { value: string | number | boolean; comment?: string }>
+  >({});
 
   React.useEffect(() => {
     const drafts: Record<string, { value: string | number | boolean; comment?: string }> = {};
@@ -116,14 +127,17 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
     setSuccessToast(null);
 
     try {
-      const answersToSave: Answer[] = applicableQuestions.map((q) => {
+      const answersToSave = applicableQuestions.map((q) => {
         const draft = draftValues[q.id] || { value: '', comment: '' };
         const existing = teacherAnswers.find(
           (a) => a.questionId === q.id && a.targetClass === selectedClass
         );
 
         return {
-          id: existing ? existing.id : `ans-${Date.now()}-${Math.random().toString(36).substr(2, 6)}`,
+          id: existing
+            ? existing.id
+            : `ans-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+          isExisting: Boolean(existing),
           questionId: q.id,
           questionTitle: q.title,
           questionType: q.type,
@@ -134,8 +148,6 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
           targetClass: selectedClass,
           value: draft.value,
           comment: draft.comment || undefined,
-          submittedAt: existing ? existing.submittedAt : new Date().toISOString(),
-          updatedAt: new Date().toISOString(),
         };
       });
 
@@ -158,7 +170,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
         <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
           <div className="space-y-2">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-zinc-900 border border-zinc-800 text-zinc-300 font-mono text-[10px] tracking-wider uppercase">
-              <span className="w-1.5 h-1.5 rounded-full bg-zinc-400 animate-pulse" />
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
               <span>TERMINAL DOCENTE // PROTOCOLO DE AVALIAÇÃO</span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-black text-zinc-100 tracking-tight">
@@ -217,7 +229,6 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
       {/* Main Tab: Responder */}
       {activeTab === 'respond' && (
         <div className="space-y-6">
-          {/* Class Selection Selector & Progress Bar */}
           <div className="cyber-glass-card p-5 rounded-2xl border border-zinc-800 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
@@ -242,7 +253,6 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
                 </div>
               </div>
 
-              {/* Progress Indicator */}
               <div className="sm:text-right bg-zinc-950/80 p-3.5 rounded-xl border border-zinc-800">
                 <span className="text-[10px] font-mono text-zinc-500 block uppercase tracking-wider">
                   Status de Preenchimento:
@@ -266,10 +276,9 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
             </div>
           </div>
 
-          {/* Success Banner */}
           {successToast && (
             <div className="p-4 rounded-2xl bg-zinc-900/90 border border-zinc-700 text-zinc-100 flex items-start gap-3 shadow-lg">
-              <CheckCircle2 className="w-5 h-5 text-zinc-100 shrink-0 mt-0.5" />
+              <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
               <div>
                 <strong className="block text-xs font-mono font-bold uppercase tracking-wider text-zinc-200">
                   CONFIRMAÇÃO // DADOS SALVOS NO FIRESTORE
@@ -279,7 +288,6 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
             </div>
           )}
 
-          {/* Questions Form */}
           {applicableQuestions.length === 0 ? (
             <div className="cyber-glass-card rounded-2xl border border-dashed border-zinc-800 p-12 text-center">
               <HelpCircle className="w-12 h-12 text-zinc-600 mx-auto mb-3" />
@@ -351,7 +359,9 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
                                 >
                                   <Star
                                     className={`w-3.5 h-3.5 ${
-                                      isSelected
+                                      isExact
+                                        ? 'text-zinc-950 fill-zinc-950'
+                                        : isSelected
                                         ? 'text-zinc-100 fill-zinc-100'
                                         : 'text-zinc-600'
                                     }`}
@@ -363,7 +373,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
                           </div>
                           {(currentDraft.value as number) > 0 && (
                             <span className="font-mono text-xs text-zinc-400 block mt-1">
-                              [NOTA REGISTRADA: {(currentDraft.value as number)} / 5]
+                              [NOTA REGISTRADA: {currentDraft.value as number} / 5]
                             </span>
                           )}
                         </div>

@@ -1,14 +1,45 @@
 {
   "entities": {
+    "Admin": {
+      "title": "Admin",
+      "description": "Registro confiável de administradores delegados da diretoria.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "UID do usuário autenticado no Firebase Auth.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "description": "E-mail verificado do administrador.",
+          "maxLength": 150
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp do servidor na criação."
+        }
+      },
+      "required": ["uid", "email", "createdAt"]
+    },
     "User": {
       "title": "User",
-      "description": "Usuário do sistema escolar (Diretoria ou Professor).",
+      "description": "Perfil privado do usuário autenticado (Diretor ou Professor).",
       "type": "object",
       "properties": {
         "id": {
           "type": "string",
-          "description": "Identificador único do usuário.",
-          "maxLength": 128
+          "description": "Identificador único do usuário (igual ao UID).",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "uid": {
+          "type": "string",
+          "description": "UID do Firebase Auth.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
         },
         "name": {
           "type": "string",
@@ -17,34 +48,137 @@
         },
         "email": {
           "type": "string",
-          "description": "Email institucional ou pessoal do usuário.",
+          "description": "E-mail institucional ou pessoal verificado.",
           "maxLength": 150
         },
         "role": {
           "type": "string",
           "enum": ["diretor", "professor"],
-          "description": "Função ou nível de acesso."
-        },
-        "password": {
-          "type": "string",
-          "description": "Senha de acesso interno.",
-          "maxLength": 100
+          "description": "Papel de acesso no portal escolar."
         },
         "salas": {
           "type": "array",
-          "description": "Lista de turmas atribuídas ao professor."
+          "description": "Lista limitada de turmas atribuídas ao docente."
         },
         "subject": {
           "type": "string",
-          "description": "Disciplina ministrada pelo professor.",
+          "description": "Disciplina ministrada.",
           "maxLength": 100
         },
         "createdAt": {
           "type": "string",
-          "description": "Data ISO de criação do usuário."
+          "format": "date-time",
+          "description": "Timestamp do servidor na criação."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp do servidor na atualização."
         }
       },
-      "required": ["id", "name", "email", "role", "createdAt"]
+      "required": ["id", "uid", "name", "email", "role", "createdAt", "updatedAt"]
+    },
+    "Teacher": {
+      "title": "Teacher",
+      "description": "Cadastro administrativo de docentes e atribuição de turmas.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Identificador único do docente.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "description": "Nome do docente.",
+          "maxLength": 150
+        },
+        "email": {
+          "type": "string",
+          "description": "E-mail do docente usado para vinculação via Google Auth.",
+          "maxLength": 150
+        },
+        "salas": {
+          "type": "array",
+          "description": "Turmas atribuídas ao docente."
+        },
+        "subject": {
+          "type": "string",
+          "description": "Disciplina ou especialidade.",
+          "maxLength": 100
+        },
+        "isActive": {
+          "type": "boolean",
+          "description": "Indica se o cadastro está ativo."
+        },
+        "createdBy": {
+          "type": "string",
+          "description": "UID do administrador que cadastrou o docente.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp do servidor na criação."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp do servidor na atualização."
+        }
+      },
+      "required": ["id", "name", "email", "salas", "isActive", "createdBy", "createdAt", "updatedAt"]
+    },
+    "ClassRoom": {
+      "title": "ClassRoom",
+      "description": "Turma ou sala escolar gerenciada.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Identificador da turma.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "description": "Nome da turma (ex: 6º Ano A).",
+          "maxLength": 100
+        },
+        "shift": {
+          "type": "string",
+          "enum": ["Manhã", "Tarde", "Noite", "Integral"],
+          "description": "Turno escolar."
+        },
+        "roomNumber": {
+          "type": "string",
+          "description": "Local físico ou número da sala.",
+          "maxLength": 100
+        },
+        "isActive": {
+          "type": "boolean",
+          "description": "Indica se a turma está ativa."
+        },
+        "createdBy": {
+          "type": "string",
+          "description": "UID do administrador criador.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp do servidor na criação."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp do servidor na atualização."
+        }
+      },
+      "required": ["id", "name", "shift", "isActive", "createdBy", "createdAt", "updatedAt"]
     },
     "Question": {
       "title": "Question",
@@ -54,21 +188,22 @@
         "id": {
           "type": "string",
           "description": "Identificador único da questão.",
-          "maxLength": 128
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
         },
         "title": {
           "type": "string",
-          "description": "Título/enunciado da questão.",
+          "description": "Enunciado da questão.",
           "maxLength": 500
         },
         "description": {
           "type": "string",
-          "description": "Orientações ou descrição detalhada da questão.",
+          "description": "Instruções complementares da questão.",
           "maxLength": 1000
         },
         "category": {
           "type": "string",
-          "description": "Categoria da questão (Infraestrutura, Pedagógico, etc).",
+          "description": "Categoria avaliativa.",
           "maxLength": 100
         },
         "targetClass": {
@@ -79,46 +214,59 @@
         "type": {
           "type": "string",
           "enum": ["text", "rating", "boolean", "multiple"],
-          "description": "Tipo de resposta esperado."
+          "description": "Formato da resposta."
         },
         "options": {
           "type": "array",
-          "description": "Opções de múltipla escolha se aplicável."
+          "description": "Opções de múltipla escolha."
         },
         "required": {
           "type": "boolean",
-          "description": "Se a resposta é obrigatória."
+          "description": "Indica se a questão é obrigatória."
         },
-        "createdAt": {
-          "type": "string",
-          "description": "Data ISO de criação."
+        "isActive": {
+          "type": "boolean",
+          "description": "Indica se a questão está ativa."
         },
         "createdBy": {
           "type": "string",
-          "description": "Identificador de quem criou a questão.",
-          "maxLength": 128
+          "description": "UID do administrador criador.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp do servidor na criação."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp do servidor na atualização."
         }
       },
-      "required": ["id", "title", "category", "targetClass", "type", "required", "createdAt", "createdBy"]
+      "required": ["id", "title", "category", "targetClass", "type", "required", "isActive", "createdBy", "createdAt", "updatedAt"]
     },
     "Answer": {
       "title": "Answer",
-      "description": "Diagnóstico ou resposta enviada pelo professor.",
+      "description": "Diagnóstico ou resposta enviada por um professor.",
       "type": "object",
       "properties": {
         "id": {
           "type": "string",
           "description": "Identificador único da resposta.",
-          "maxLength": 128
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
         },
         "questionId": {
           "type": "string",
-          "description": "ID da questão respondida.",
-          "maxLength": 128
+          "description": "ID da questão referenciada.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
         },
         "questionTitle": {
           "type": "string",
-          "description": "Título da questão respondida.",
+          "description": "Título da questão no momento da resposta.",
           "maxLength": 500
         },
         "questionType": {
@@ -133,8 +281,15 @@
         },
         "teacherId": {
           "type": "string",
-          "description": "ID do docente que respondeu.",
-          "maxLength": 128
+          "description": "ID lógico do docente.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "teacherUid": {
+          "type": "string",
+          "description": "UID autenticado do autor da resposta.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
         },
         "teacherName": {
           "type": "string",
@@ -143,79 +298,61 @@
         },
         "teacherEmail": {
           "type": "string",
-          "description": "E-mail institucional/pessoal do docente.",
+          "description": "E-mail do docente.",
           "maxLength": 150
         },
         "targetClass": {
           "type": "string",
-          "description": "Turma à qual a resposta se refere.",
+          "description": "Turma avaliada.",
           "maxLength": 100
         },
         "value": {
           "type": "string",
-          "description": "Conteúdo avaliativo registrado."
+          "description": "Valor da resposta registrada (texto, número ou booleano)."
         },
         "comment": {
           "type": "string",
-          "description": "Comentário ou observação adicional.",
+          "description": "Observação complementar opcional.",
           "maxLength": 2000
         },
         "submittedAt": {
           "type": "string",
-          "description": "Data de submissão ISO."
+          "format": "date-time",
+          "description": "Timestamp do servidor na criação."
         },
         "updatedAt": {
           "type": "string",
-          "description": "Data de atualização ISO."
+          "format": "date-time",
+          "description": "Timestamp do servidor na atualização."
         }
       },
-      "required": ["id", "questionId", "questionTitle", "questionType", "teacherId", "teacherName", "teacherEmail", "targetClass", "submittedAt", "updatedAt"]
-    },
-    "ClassRoom": {
-      "title": "ClassRoom",
-      "description": "Turma ou sala escolar gerenciada.",
-      "type": "object",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Identificador da sala/turma.",
-          "maxLength": 128
-        },
-        "name": {
-          "type": "string",
-          "description": "Nome da sala (ex: 6º Ano A).",
-          "maxLength": 100
-        },
-        "shift": {
-          "type": "string",
-          "enum": ["Manhã", "Tarde", "Noite", "Integral"],
-          "description": "Turno da turma."
-        },
-        "roomNumber": {
-          "type": "string",
-          "description": "Local físico ou identificador da sala.",
-          "maxLength": 100
-        }
-      },
-      "required": ["id", "name", "shift"]
+      "required": ["id", "questionId", "questionTitle", "questionType", "questionCategory", "teacherId", "teacherUid", "teacherName", "teacherEmail", "targetClass", "value", "submittedAt", "updatedAt"]
     }
   },
   "firestore": {
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/Admin" },
+      "description": "Administradores confiáveis com privilégios de diretoria."
+    },
     "/users/{userId}": {
-      "schema": "User",
-      "description": "Armazenamento dos usuários escolares com credenciais e papéis."
+      "schema": { "$ref": "#/entities/User" },
+      "description": "Perfis privados dos usuários autenticados (isolamento de PII)."
     },
-    "/questions/{questionId}": {
-      "schema": "Question",
-      "description": "Banco de questões de avaliação escolar formuladas pela gestão."
-    },
-    "/answers/{answerId}": {
-      "schema": "Answer",
-      "description": "Banco de respostas e diagnósticos preenchidos pelos docentes."
+    "/teachers/{teacherId}": {
+      "schema": { "$ref": "#/entities/Teacher" },
+      "description": "Diretório administrativo de docentes gerenciado pela diretoria."
     },
     "/classes/{classId}": {
-      "schema": "ClassRoom",
-      "description": "Banco de turmas e salas escolares ativas."
+      "schema": { "$ref": "#/entities/ClassRoom" },
+      "description": "Turmas e salas escolares ativas."
+    },
+    "/questions/{questionId}": {
+      "schema": { "$ref": "#/entities/Question" },
+      "description": "Banco de questões avaliativas criadas pela diretoria."
+    },
+    "/answers/{answerId}": {
+      "schema": { "$ref": "#/entities/Answer" },
+      "description": "Respostas diagnósticas enviadas pelos docentes."
     }
   }
 }

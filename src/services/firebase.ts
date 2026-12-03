@@ -9,6 +9,11 @@ const app = initializeApp(firebaseConfig);
 export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
 export const auth = getAuth(app);
 export const googleProvider = new GoogleAuthProvider();
+export const firebaseMetadata = {
+  projectId: firebaseConfig.projectId,
+  databaseId: firebaseConfig.firestoreDatabaseId,
+  authDomain: firebaseConfig.authDomain,
+};
 
 export enum OperationType {
   CREATE = 'create',
@@ -36,7 +41,11 @@ export interface FirestoreErrorInfo {
   };
 }
 
-export function handleFirestoreError(error: unknown, operationType: OperationType, path: string | null): never {
+export function handleFirestoreError(
+  error: unknown,
+  operationType: OperationType,
+  path: string | null
+): never {
   const errInfo: FirestoreErrorInfo = {
     error: error instanceof Error ? error.message : String(error),
     authInfo: {
@@ -45,10 +54,11 @@ export function handleFirestoreError(error: unknown, operationType: OperationTyp
       emailVerified: auth.currentUser?.emailVerified,
       isAnonymous: auth.currentUser?.isAnonymous,
       tenantId: auth.currentUser?.tenantId,
-      providerInfo: auth.currentUser?.providerData?.map((p) => ({
-        providerId: p.providerId,
-        email: p.email,
-      })) || [],
+      providerInfo:
+        auth.currentUser?.providerData?.map((p) => ({
+          providerId: p.providerId,
+          email: p.email,
+        })) || [],
     },
     operationType,
     path,
@@ -57,22 +67,37 @@ export function handleFirestoreError(error: unknown, operationType: OperationTyp
   throw new Error(JSON.stringify(errInfo));
 }
 
-export async function testConnection(): Promise<boolean> {
+export async function testConnection(): Promise<{ ok: boolean; latencyMs: number; message: string }> {
+  const start = performance.now();
   try {
     await getDocFromServer(doc(db, 'test', 'connection'));
-    return true;
+    return {
+      ok: true,
+      latencyMs: Math.round(performance.now() - start),
+      message: 'Conectado ao Google Cloud Firestore',
+    };
   } catch (error) {
+    const latencyMs = Math.round(performance.now() - start);
     if (error instanceof Error && error.message.includes('the client is offline')) {
-      console.warn('Firebase client is offline or initializing.');
-      return false;
+      console.error('Please check your Firebase configuration.', error);
+      return {
+        ok: false,
+        latencyMs,
+        message: 'Cliente offline — verifique a configuração do Firebase.',
+      };
     }
-    // Connection handshake completed (even if document does not exist, network request reached server)
-    return true;
+    // Handshake reached Firestore server (even if test/connection is protected by security rules)
+    return {
+      ok: true,
+      latencyMs,
+      message: 'Handshake verificado com o servidor Firestore',
+    };
   }
 }
 
 export async function signInWithGoogle() {
   try {
+    googleProvider.setCustomParameters({ prompt: 'select_account' });
     const result = await signInWithPopup(auth, googleProvider);
     return result.user;
   } catch (error) {

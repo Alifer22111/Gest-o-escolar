@@ -1,56 +1,45 @@
 import React, { useState } from 'react';
 import { User } from '../types';
-import { 
-  Building2, 
-  LogOut, 
-  RotateCcw, 
-  ShieldCheck, 
-  GraduationCap, 
-  Database, 
-  Sparkles,
-  Terminal,
-  Cpu,
-  LogIn
+import {
+  Building2,
+  LogOut,
+  ShieldCheck,
+  GraduationCap,
+  Database,
+  LogIn,
+  ArrowLeft,
 } from 'lucide-react';
-import { signInWithGoogle } from '../services/firebase';
+import { firebaseMetadata, signInWithGoogle } from '../services/firebase';
 
 interface NavbarProps {
   currentUser: User | null;
+  simulatedTeacher: User | null;
+  dbConnected: boolean;
+  onExitSimulation: () => void;
   onLogout: () => void;
-  onResetDB: () => void;
-  onSwitchUserPrompt: () => void;
-  onGoogleLoginSuccess?: (user: User) => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
   currentUser,
+  simulatedTeacher,
+  dbConnected,
+  onExitSimulation,
   onLogout,
-  onResetDB,
-  onSwitchUserPrompt,
-  onGoogleLoginSuccess,
 }) => {
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
 
   const handleGoogleSignIn = async () => {
     try {
       setIsGoogleLoading(true);
-      const googleUser = await signInWithGoogle();
-      if (googleUser && onGoogleLoginSuccess) {
-        const appUser: User = {
-          id: `u-g-${googleUser.uid}`,
-          name: googleUser.displayName || 'Gestor Google',
-          email: googleUser.email || 'alifersilva0707@gmail.com',
-          role: 'diretor', // Grants direct access to director dashboard
-          createdAt: new Date().toISOString(),
-        };
-        onGoogleLoginSuccess(appUser);
-      }
+      await signInWithGoogle();
     } catch (err) {
       console.error('Falha no login com Google:', err);
     } finally {
       setIsGoogleLoading(false);
     }
   };
+
+  const activeDisplayUser = simulatedTeacher || currentUser;
 
   return (
     <header className="sticky top-0 z-40 bg-[#09090b]/85 backdrop-blur-md border-b border-zinc-800">
@@ -65,7 +54,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               <span className="font-mono text-xs font-black tracking-widest text-zinc-100 uppercase">
                 PORTAL ESCOLAR
               </span>
-              <span className="font-mono text-[9px] px-1.5 py-0.2 rounded bg-zinc-800 text-zinc-300 font-bold border border-zinc-700 uppercase">
+              <span className="font-mono text-[9px] px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-300 font-bold border border-zinc-700 uppercase">
                 v2.0 HUD
               </span>
             </div>
@@ -77,17 +66,20 @@ export const Navbar: React.FC<NavbarProps> = ({
 
         {/* Center: Cloud Firestore Status Indicator */}
         <div className="hidden md:flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-950/80 border border-zinc-800 text-[10px] font-mono text-zinc-400">
-          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+          <span
+            className={`w-2 h-2 rounded-full ${
+              dbConnected ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'
+            }`}
+          />
           <Database className="w-3.5 h-3.5 text-zinc-300" />
           <span className="text-zinc-200 font-bold">FIRESTORE CLOUD</span>
           <span className="text-zinc-600">|</span>
-          <span className="text-zinc-400">mindful-trees-ds7sz</span>
+          <span className="text-zinc-400">{firebaseMetadata.projectId}</span>
         </div>
 
         {/* Right Action Icons & User Info */}
         <div className="flex items-center gap-2 sm:gap-3">
-          {/* Google Auth button if not logged in or want to connect with Google */}
-          {!currentUser ? (
+          {!activeDisplayUser ? (
             <button
               onClick={handleGoogleSignIn}
               disabled={isGoogleLoading}
@@ -98,52 +90,42 @@ export const Navbar: React.FC<NavbarProps> = ({
             </button>
           ) : (
             <>
-              {/* User badge */}
+              {simulatedTeacher && (
+                <button
+                  onClick={onExitSimulation}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-100 hover:bg-white text-zinc-950 text-xs font-mono font-bold transition-colors cursor-pointer"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                  <span>Voltar à Diretoria</span>
+                </button>
+              )}
+
               <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-zinc-900 border border-zinc-800 text-xs font-mono">
-                {currentUser.role === 'diretor' ? (
+                {activeDisplayUser.role === 'diretor' ? (
                   <ShieldCheck className="w-4 h-4 text-zinc-200" />
                 ) : (
                   <GraduationCap className="w-4 h-4 text-zinc-300" />
                 )}
                 <div className="text-left hidden sm:block">
                   <div className="font-bold text-zinc-100 text-[11px] leading-tight flex items-center gap-1.5">
-                    <span>{currentUser.name}</span>
-                    <span className="text-[9px] uppercase px-1 py-0.2 rounded bg-zinc-800 text-zinc-300 border border-zinc-700">
-                      {currentUser.role}
+                    <span>{activeDisplayUser.name}</span>
+                    <span className="text-[9px] uppercase px-1 py-0.5 rounded bg-zinc-800 text-zinc-300 border border-zinc-700">
+                      {simulatedTeacher ? 'simulação' : activeDisplayUser.role}
                     </span>
                   </div>
-                  <div className="text-[10px] text-zinc-500">{currentUser.email}</div>
+                  <div className="text-[10px] text-zinc-500">{activeDisplayUser.email}</div>
                 </div>
               </div>
 
-              {/* Quick Switch */}
-              <button
-                onClick={onSwitchUserPrompt}
-                className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-zinc-800 hover:border-zinc-700 bg-zinc-900/60 hover:bg-zinc-800 text-zinc-400 hover:text-zinc-200 text-xs font-mono transition-colors cursor-pointer"
-                title="Trocar de usuário"
-              >
-                <span>Alternar Conta</span>
-              </button>
-
-              {/* Logout */}
               <button
                 onClick={onLogout}
                 className="p-2 rounded-xl border border-zinc-800 hover:border-zinc-700 bg-zinc-900/60 hover:bg-zinc-800 text-zinc-400 hover:text-zinc-100 transition-colors cursor-pointer"
-                title="Sair da sessão"
+                title="Sair da conta Google"
               >
                 <LogOut className="w-4 h-4" />
               </button>
             </>
           )}
-
-          {/* Reset / Reindex DB Button */}
-          <button
-            onClick={onResetDB}
-            className="p-2 rounded-xl border border-zinc-800 hover:border-zinc-700 bg-zinc-900/60 hover:bg-zinc-800 text-zinc-400 hover:text-zinc-200 transition-colors cursor-pointer"
-            title="Restaurar banco com dados padrão"
-          >
-            <RotateCcw className="w-4 h-4" />
-          </button>
         </div>
       </div>
     </header>

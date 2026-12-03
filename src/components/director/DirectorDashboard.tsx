@@ -1,42 +1,38 @@
 import React, { useState } from 'react';
-import { User, Question, Answer, ClassRoom } from '../../types';
+import { User, TeacherRecord, Question, Answer, ClassRoom } from '../../types';
 import { DirectorQuestions } from './DirectorQuestions';
 import { DirectorAnswers } from './DirectorAnswers';
 import { DirectorTeachers } from './DirectorTeachers';
 import { DirectorClasses } from './DirectorClasses';
-import { 
-  ClipboardList, 
-  MessageSquare, 
-  Users, 
-  School, 
-  BarChart3, 
-  Sparkles,
-  Layers,
-  Terminal,
-  Cpu,
+import { DirectorDatabase } from './DirectorDatabase';
+import {
+  ClipboardList,
+  MessageSquare,
+  Users,
   Building2,
-  Database
+  Database,
 } from 'lucide-react';
 
 interface DirectorDashboardProps {
   currentUser: User;
   questions: Question[];
   answers: Answer[];
-  teachers: User[];
+  teachers: TeacherRecord[];
   classes: ClassRoom[];
   onAddQuestion: (q: Omit<Question, 'id' | 'createdAt' | 'createdBy'>) => Promise<void>;
   onDeleteQuestion: (id: string) => Promise<void>;
   onAddTeacher: (teacherData: {
     name: string;
     email: string;
-    password: string;
     salas: string[];
     subject?: string;
   }) => Promise<void>;
   onDeleteTeacher: (id: string) => Promise<void>;
   onAddClass: (c: Omit<ClassRoom, 'id'>) => Promise<void>;
   onDeleteClass: (id: string) => Promise<void>;
-  onSimulateLoginAsTeacher: (teacher: User) => void;
+  onSimulateLoginAsTeacher: (teacher: TeacherRecord) => void;
+  onSeedDatabase: () => Promise<void>;
+  onResetDatabase: () => Promise<void>;
 }
 
 export const DirectorDashboard: React.FC<DirectorDashboardProps> = ({
@@ -52,8 +48,23 @@ export const DirectorDashboard: React.FC<DirectorDashboardProps> = ({
   onAddClass,
   onDeleteClass,
   onSimulateLoginAsTeacher,
+  onSeedDatabase,
+  onResetDatabase,
 }) => {
-  const [activeTab, setActiveTab] = useState<'answers' | 'questions' | 'teachers' | 'classes'>('answers');
+  const [activeTab, setActiveTab] = useState<
+    'answers' | 'questions' | 'teachers' | 'classes' | 'database'
+  >('answers');
+
+  // Map TeacherRecord to User shape for DirectorAnswers / DirectorClasses compatibility
+  const teacherUsers: User[] = teachers.map((t) => ({
+    id: t.id,
+    name: t.name,
+    email: t.email,
+    role: 'professor',
+    salas: t.salas,
+    subject: t.subject,
+    createdAt: t.createdAt,
+  }));
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
@@ -64,14 +75,14 @@ export const DirectorDashboard: React.FC<DirectorDashboardProps> = ({
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-2">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-zinc-900 border border-zinc-800 text-zinc-300 font-mono text-[10px] tracking-wider uppercase">
-              <span className="w-1.5 h-1.5 rounded-full bg-zinc-400 animate-pulse" />
-              <span>TERMINAL DE GESTÃO // PROTOCOLO DE AUDITORIA PEDAGÓGICA</span>
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+              <span>TERMINAL DE GESTÃO // GOOGLE CLOUD FIRESTORE EM TEMPO REAL</span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-black text-zinc-100 tracking-tight">
               Painel Geral da Diretoria
             </h1>
             <p className="text-xs sm:text-sm text-zinc-400 max-w-2xl font-mono">
-              [SESSÃO ATIVA: {currentUser.name}] • Todas as deliberações, turmas e diagnósticos são persistidos diretamente no Google Cloud Firestore.
+              [SESSÃO ATIVA: {currentUser.name} ({currentUser.email})] • Todas as deliberações, turmas e diagnósticos são sincronizados em tempo real com o Firestore.
             </p>
           </div>
 
@@ -108,7 +119,7 @@ export const DirectorDashboard: React.FC<DirectorDashboardProps> = ({
           }`}
         >
           <MessageSquare className="w-4 h-4" />
-          <span>Respostas Recebidas ({answers.length})</span>
+          <span>Respostas ({answers.length})</span>
         </button>
 
         <button
@@ -120,7 +131,7 @@ export const DirectorDashboard: React.FC<DirectorDashboardProps> = ({
           }`}
         >
           <ClipboardList className="w-4 h-4" />
-          <span>Perguntas Formuladas ({questions.length})</span>
+          <span>Perguntas ({questions.length})</span>
         </button>
 
         <button
@@ -132,7 +143,7 @@ export const DirectorDashboard: React.FC<DirectorDashboardProps> = ({
           }`}
         >
           <Users className="w-4 h-4" />
-          <span>Professores & Senhas ({teachers.length})</span>
+          <span>Professores ({teachers.length})</span>
         </button>
 
         <button
@@ -146,6 +157,18 @@ export const DirectorDashboard: React.FC<DirectorDashboardProps> = ({
           <Building2 className="w-4 h-4" />
           <span>Salas & Turmas ({classes.length})</span>
         </button>
+
+        <button
+          onClick={() => setActiveTab('database')}
+          className={`flex items-center gap-2 py-2.5 px-4 rounded-xl uppercase tracking-wider font-bold transition-all cursor-pointer whitespace-nowrap ${
+            activeTab === 'database'
+              ? 'bg-zinc-100 text-zinc-950 shadow-lg shadow-zinc-100/10'
+              : 'text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900/60'
+          }`}
+        >
+          <Database className="w-4 h-4" />
+          <span>Banco de Dados</span>
+        </button>
       </div>
 
       {/* Main Tab Views */}
@@ -154,7 +177,7 @@ export const DirectorDashboard: React.FC<DirectorDashboardProps> = ({
           <DirectorAnswers
             answers={answers}
             questions={questions}
-            teachers={teachers}
+            teachers={teacherUsers}
             classes={classes}
           />
         )}
@@ -183,9 +206,20 @@ export const DirectorDashboard: React.FC<DirectorDashboardProps> = ({
             classes={classes}
             questions={questions}
             answers={answers}
-            teachers={teachers}
+            teachers={teacherUsers}
             onAddClass={onAddClass}
             onDeleteClass={onDeleteClass}
+          />
+        )}
+
+        {activeTab === 'database' && (
+          <DirectorDatabase
+            classes={classes}
+            questions={questions}
+            teachers={teachers}
+            answers={answers}
+            onSeedDatabase={onSeedDatabase}
+            onResetDatabase={onResetDatabase}
           />
         )}
       </div>

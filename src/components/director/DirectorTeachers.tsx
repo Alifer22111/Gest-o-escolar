@@ -1,32 +1,26 @@
 import React, { useState } from 'react';
-import { User, ClassRoom } from '../../types';
-import { 
-  Users, 
-  Plus, 
-  Trash2, 
-  KeyRound, 
-  LogIn, 
-  Mail, 
-  BookOpen, 
-  School,
-  Sparkles,
+import { TeacherRecord, ClassRoom } from '../../types';
+import {
+  Users,
+  Plus,
+  Trash2,
+  LogIn,
+  Mail,
   Terminal,
-  Cpu,
-  ShieldAlert
+  ShieldCheck,
 } from 'lucide-react';
 
 interface DirectorTeachersProps {
-  teachers: User[];
+  teachers: TeacherRecord[];
   classes: ClassRoom[];
   onAddTeacher: (teacherData: {
     name: string;
     email: string;
-    password: string;
     salas: string[];
     subject?: string;
   }) => Promise<void>;
   onDeleteTeacher: (id: string) => Promise<void>;
-  onSimulateLoginAsTeacher: (teacher: User) => void;
+  onSimulateLoginAsTeacher: (teacher: TeacherRecord) => void;
 }
 
 export const DirectorTeachers: React.FC<DirectorTeachersProps> = ({
@@ -39,7 +33,6 @@ export const DirectorTeachers: React.FC<DirectorTeachersProps> = ({
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('123');
   const [subject, setSubject] = useState('');
   const [selectedSalas, setSelectedSalas] = useState<string[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -59,14 +52,12 @@ export const DirectorTeachers: React.FC<DirectorTeachersProps> = ({
       await onAddTeacher({
         name: name.trim(),
         email: email.trim().toLowerCase(),
-        password: password.trim() || '123',
         salas: selectedSalas,
         subject: subject.trim() || undefined,
       });
 
       setName('');
       setEmail('');
-      setPassword('123');
       setSubject('');
       setSelectedSalas([]);
       setIsModalOpen(false);
@@ -83,14 +74,14 @@ export const DirectorTeachers: React.FC<DirectorTeachersProps> = ({
           <div className="flex items-center gap-2.5">
             <h2 className="text-xl font-black text-zinc-100 tracking-tight flex items-center gap-2">
               <Users className="w-5 h-5 text-zinc-400" />
-              <span>Corpo Docente & Credenciais</span>
+              <span>Corpo Docente & Turmas Vinculadas</span>
             </h2>
             <span className="font-mono text-[10px] px-2 py-0.5 rounded-md bg-zinc-800 border border-zinc-700 text-zinc-300 font-bold uppercase">
               {teachers.length} docentes cadastrados
             </span>
           </div>
           <p className="text-xs text-zinc-400 mt-1 font-mono">
-            [GERENCIAMENTO DE ACESSOS, DISCIPLINAS E TURMAS ATRIBUÍDAS]
+            [VINCULAÇÃO AUTOMÁTICA VIA CONTA GOOGLE / GMAIL NO BANCO FIRESTORE]
           </p>
         </div>
 
@@ -122,7 +113,7 @@ export const DirectorTeachers: React.FC<DirectorTeachersProps> = ({
               <button
                 onClick={() => onDeleteTeacher(t.id)}
                 className="text-zinc-500 hover:text-zinc-200 p-1.5 rounded-lg border border-transparent hover:border-zinc-700 hover:bg-zinc-800/50 transition-colors cursor-pointer"
-                title="Revogar acesso"
+                title="Remover docente"
               >
                 <Trash2 className="w-4 h-4" />
               </button>
@@ -154,9 +145,9 @@ export const DirectorTeachers: React.FC<DirectorTeachersProps> = ({
             </div>
 
             <div className="pt-3 border-t border-zinc-800/80 flex items-center justify-between font-mono text-xs">
-              <div className="flex items-center gap-1 text-zinc-400 text-[11px]">
-                <KeyRound className="w-3.5 h-3.5 text-zinc-500" />
-                <span>Senha: <strong className="text-zinc-200">{t.password || '123'}</strong></span>
+              <div className="flex items-center gap-1.5 text-zinc-400 text-[10px]">
+                <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+                <span>Login via Google OAuth</span>
               </div>
 
               <button
@@ -164,7 +155,7 @@ export const DirectorTeachers: React.FC<DirectorTeachersProps> = ({
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border border-zinc-700 text-[11px] font-bold transition-all cursor-pointer"
               >
                 <LogIn className="w-3.5 h-3.5" />
-                <span>Simular Acesso</span>
+                <span>Simular Visão</span>
               </button>
             </div>
           </div>
@@ -205,33 +196,18 @@ export const DirectorTeachers: React.FC<DirectorTeachersProps> = ({
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-[10px] font-mono uppercase tracking-wider text-zinc-400 mb-1">
-                    E-mail Institucional *
-                  </label>
-                  <input
-                    type="email"
-                    required
-                    placeholder="juliana.nogueira@escola.edu.br"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    className="w-full px-3.5 py-2.5 text-xs font-mono bg-zinc-950 border border-zinc-800 rounded-xl text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-zinc-500"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-[10px] font-mono uppercase tracking-wider text-zinc-400 mb-1">
-                    Senha Provisória
-                  </label>
-                  <input
-                    type="text"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="123"
-                    className="w-full px-3.5 py-2.5 text-xs font-mono bg-zinc-950 border border-zinc-800 rounded-xl text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-zinc-500"
-                  />
-                </div>
+              <div>
+                <label className="block text-[10px] font-mono uppercase tracking-wider text-zinc-400 mb-1">
+                  Gmail / E-mail Google do Docente *
+                </label>
+                <input
+                  type="email"
+                  required
+                  placeholder="juliana.nogueira@gmail.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="w-full px-3.5 py-2.5 text-xs font-mono bg-zinc-950 border border-zinc-800 rounded-xl text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-zinc-500"
+                />
               </div>
 
               <div>

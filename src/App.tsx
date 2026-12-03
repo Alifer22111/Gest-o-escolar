@@ -1,58 +1,38 @@
 import React, { useState, useEffect } from 'react';
-import { User, Question, Answer, ClassRoom } from './types';
+import { onAuthStateChanged } from 'firebase/auth';
+import { Unsubscribe } from 'firebase/firestore';
+import { User, TeacherRecord, Question, Answer, ClassRoom } from './types';
+import { auth, logOutFirebase, testConnection } from './services/firebase';
 import { dbService } from './services/db';
 import { Navbar } from './components/Navbar';
 import { LoginView } from './components/LoginView';
 import { DirectorDashboard } from './components/director/DirectorDashboard';
 import { TeacherDashboard } from './components/teacher/TeacherDashboard';
-import { RefreshCw, CheckCircle2, Terminal, Cpu, Database } from 'lucide-react';
+import { ErrorBoundary } from './components/ErrorBoundary';
+import { Database } from 'lucide-react';
 
-export default function App() {
+function PortalApp() {
+  const [authReady, setAuthReady] = useState(false);
   const [currentUser, setCurrentUser] = useState<User | null>(null);
-  const [users, setUsers] = useState<User[]>([]);
+  const [simulatedTeacher, setSimulatedTeacher] = useState<User | null>(null);
+
+  const [teachers, setTeachers] = useState<TeacherRecord[]>([]);
   const [questions, setQuestions] = useState<Question[]>([]);
   const [answers, setAnswers] = useState<Answer[]>([]);
   const [classes, setClasses] = useState<ClassRoom[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+
+  const [isLoadingData, setIsLoadingData] = useState(false);
+  const [dbError, setDbError] = useState<Error | null>(null);
+  const [dbStatus, setDbStatus] = useState<{
+    ok: boolean;
+    latencyMs: number;
+    message: string;
+  } | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
-  // Load database on start
-  const loadData = async () => {
-    setIsLoading(true);
-    try {
-      await dbService.init();
-      const [loadedUsers, loadedQuestions, loadedAnswers, loadedClasses] = await Promise.all([
-        dbService.getUsers(),
-        dbService.getQuestions(),
-        dbService.getAnswers(),
-        dbService.getClasses(),
-      ]);
-
-      setUsers(loadedUsers);
-      setQuestions(loadedQuestions);
-      setAnswers(loadedAnswers);
-      setClasses(loadedClasses);
-
-      // Restore session if available
-      const savedUserEmail = sessionStorage.getItem('eg_logged_email');
-      if (savedUserEmail) {
-        const matched = loadedUsers.find(
-          (u) => u.email.toLowerCase() === savedUserEmail.toLowerCase()
-        );
-        if (matched) {
-          setCurrentUser(matched);
-        }
-      }
-    } catch (err) {
-      console.error('Erro ao sincronizar dados do Firestore:', err);
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    loadData();
-  }, []);
+  if (dbError) {
+    throw dbError;
+  }
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -61,144 +41,200 @@ export default function App() {
     }, 4500);
   };
 
-  // Auth Handlers
-  const handleLogin = (user: User) => {
-    setCurrentUser(user);
-    sessionStorage.setItem('eg_logged_email', user.email);
-    showToast(`Sessão iniciada: ${user.name}`);
+  // Boot connection probe
+  useEffect(() => {
+    testConnection().then(setDbStatus);
+  }, []);
+
+  // Auth state & real-time Firestore listeners
+  useEffect(() => {
+    let unsubs: Unsubscribe[] = [];
+
+    const cleanupSubs = () => {
+      unsubs.forEach((u) => u());
+      unsubs = [];
+    };
+
+    const unsubAuth = onAuthStateChanged(auth, async (fbUser) => {
+      cleanupSubs();
+      setSimulatedTeacher(null);
+
+      if (!fbUser) {
+        setCurrentUser(null);
+        setClasses([]);
+        setQuestions([]);
+        setTeachers([]);
+        setAnswers([]);
+        setAuthReady(true);
+        setIsLoadingData(false);
+        return;
+      }
+
+      setIsLoadingData(true);
+      try {
+        const resolved = await dbService.resolveAuthenticatedUser(fbUser);
+        setCurrentUser(resolved);
+
+        // If Director signs in and collections are empty, seed initial school data
+        if (resolved.role === 'diretor') {
+          const seeded = await dbService.seedInitialDataIfEmpty(resolved.id);
+          if (seeded) {
+            showToast('Coleções iniciais criadas e populadas no Firestore.');
+          }
+        }
+
+        const isDirector = resolved.role === 'diretor';
+
+        // Attach onSnapshot real-time listeners only after auth is verified
+        unsubs = [
+          dbService.subscribeClasses(setClasses, setDbError),
+          dbService.subscribeQuestions(setQuestions, setDbError),
+          dbService.subscribeTeachers(
+            isDirector,
+            resolved.email,
+            setTeachers,
+            setDbError
+          ),
+          dbService.subscribeAnswers(
+            isDirector,
+            resolved.id,
+            setAnswers,
+            setDbError
+          ),
+        ];
+      } catch (err) {
+        setDbError(err instanceof Error ? err : new Error(String(err)));
+      } finally {
+        setAuthReady(true);
+        setIsLoadingData(false);
+      }
+    });
+
+    return () => {
+      unsubAuth();
+      cleanupSubs();
+    };
+  }, []);
+
+  const handleLogout = async () => {
+    setSimulatedTeacher(null);
+    await logOutFirebase();
+    showToast('Sessão encerrada com segurança.');
   };
 
-  const handleLogout = () => {
-    setCurrentUser(null);
-    sessionStorage.removeItem('eg_logged_email');
+  const handleSimulateLoginAsTeacher = (teacher: TeacherRecord) => {
+    setSimulatedTeacher({
+      id: teacher.id,
+      uid: currentUser?.id,
+      name: teacher.name,
+      email: teacher.email,
+      role: 'professor',
+      salas: teacher.salas,
+      subject: teacher.subject,
+      createdAt: teacher.createdAt,
+    });
+    showToast(`Visualizando painel como: ${teacher.name}`);
   };
 
-  const handleSimulateLoginAsTeacher = (teacher: User) => {
-    setCurrentUser(teacher);
-    sessionStorage.setItem('eg_logged_email', teacher.email);
-    showToast(`Ambiente alternado para: ${teacher.name}`);
+  const handleSeedDatabase = async () => {
+    if (!currentUser) return;
+    const seeded = await dbService.seedInitialDataIfEmpty(currentUser.id);
+    showToast(
+      seeded
+        ? 'Coleções iniciais populadas no Cloud Firestore.'
+        : 'Todas as coleções já possuem registros ativos.'
+    );
   };
 
-  // Database Reset Handler
-  const handleResetDB = async () => {
+  const handleResetDatabase = async () => {
+    if (!currentUser) return;
     if (
       window.confirm(
-        'Confirmar restauração do banco de dados no Firestore para o estado padrão de demonstração escolar?'
+        'Confirmar restauração do banco de dados no Firestore para o estado padrão de demonstração?'
       )
     ) {
-      await dbService.resetDatabase();
-      await loadData();
-      showToast('Banco de dados Firestore reindexado com sucesso.');
+      await dbService.resetDatabase(currentUser.id);
+      showToast('Banco de dados Firestore restaurado com sucesso.');
     }
   };
 
-  // Director Actions: Questions
+  // Director Actions
   const handleAddQuestion = async (
     qData: Omit<Question, 'id' | 'createdAt' | 'createdBy'>
   ) => {
-    const newQuestion: Question = {
-      ...qData,
-      id: `q-${Date.now()}`,
-      createdAt: new Date().toISOString(),
-      createdBy: currentUser?.id || 'admin',
-    };
-
-    await dbService.saveQuestion(newQuestion);
-    setQuestions((prev) => [newQuestion, ...prev]);
-    showToast('Nova pergunta salva no banco de dados Firestore.');
+    await dbService.createQuestion(qData);
+    showToast('Nova pergunta salva no Cloud Firestore.');
   };
 
   const handleDeleteQuestion = async (id: string) => {
     await dbService.deleteQuestion(id);
-    setQuestions((prev) => prev.filter((q) => q.id !== id));
-    setAnswers((prev) => prev.filter((a) => a.questionId !== id));
-    showToast('Pergunta e respostas vinculadas foram removidas do Firestore.');
+    showToast('Pergunta removida do Cloud Firestore.');
   };
 
-  // Director Actions: Teachers
   const handleAddTeacher = async (teacherData: {
     name: string;
     email: string;
-    password: string;
     salas: string[];
     subject?: string;
   }) => {
-    const newTeacher: User = {
-      id: `u-prof-${Date.now()}`,
-      name: teacherData.name,
-      email: teacherData.email,
-      role: 'professor',
-      password: teacherData.password,
-      salas: teacherData.salas,
-      subject: teacherData.subject,
-      createdAt: new Date().toISOString(),
-    };
-
-    await dbService.saveUser(newTeacher);
-    setUsers((prev) => [...prev, newTeacher]);
-    showToast(`Docente ${newTeacher.name} registrado no Firestore.`);
+    await dbService.createTeacher(teacherData);
+    showToast(`Docente ${teacherData.name} salvo no Firestore.`);
   };
 
   const handleDeleteTeacher = async (id: string) => {
-    await dbService.deleteUser(id);
-    setUsers((prev) => prev.filter((u) => u.id !== id));
-    showToast('Acesso de docente revogado no banco de dados.');
+    await dbService.deleteTeacher(id);
+    showToast('Docente removido do banco de dados.');
   };
 
-  // Director Actions: Classes
   const handleAddClass = async (cData: Omit<ClassRoom, 'id'>) => {
-    const newClass: ClassRoom = {
-      ...cData,
-      id: `c-${Date.now()}`,
-    };
-    await dbService.saveClass(newClass);
-    setClasses((prev) => [...prev, newClass]);
-    showToast(`Turma ${newClass.name} provisionada no Firestore.`);
+    await dbService.createClass(cData);
+    showToast(`Turma ${cData.name} salva no Firestore.`);
   };
 
   const handleDeleteClass = async (id: string) => {
     await dbService.deleteClass(id);
-    setClasses((prev) => prev.filter((c) => c.id !== id));
-    showToast('Turma removida da base do Firestore.');
+    showToast('Turma removida do Cloud Firestore.');
   };
 
-  // Teacher Actions: Save questionnaire answers
-  const handleSaveAnswers = async (answersToSave: Answer[]) => {
+  // Teacher / Simulated Teacher Actions
+  const handleSaveAnswers = async (
+    answersToSave: Array<{
+      id?: string;
+      isExisting?: boolean;
+      questionId: string;
+      questionTitle: string;
+      questionType: Question['type'];
+      questionCategory: string;
+      teacherId: string;
+      teacherName: string;
+      teacherEmail: string;
+      targetClass: string;
+      value: string | number | boolean;
+      comment?: string;
+    }>
+  ) => {
     await dbService.saveMultipleAnswers(answersToSave);
-
-    setAnswers((prev) => {
-      const updated = [...prev];
-      for (const newAns of answersToSave) {
-        const idx = updated.findIndex((a) => a.id === newAns.id);
-        if (idx >= 0) {
-          updated[idx] = newAns;
-        } else {
-          updated.push(newAns);
-        }
-      }
-      return updated;
-    });
-
-    showToast('Respostas persistidas no Cloud Firestore com sucesso!');
+    showToast('Respostas persistidas no Cloud Firestore em tempo real!');
   };
 
-  const teachersList = users.filter((u) => u.role === 'professor');
+  const effectiveUser = simulatedTeacher || currentUser;
   const teacherAnswers = answers.filter(
-    (a) => currentUser && (a.teacherId === currentUser.id || a.teacherEmail === currentUser.email)
+    (a) =>
+      effectiveUser &&
+      (a.teacherId === effectiveUser.id ||
+        a.teacherEmail.toLowerCase() === effectiveUser.email.toLowerCase())
   );
 
   return (
     <div className="min-h-screen bg-[#09090b] text-zinc-100 cyber-grid relative flex flex-col font-sans selection:bg-zinc-100 selection:text-zinc-950">
-      {/* Top Futuristic Navbar */}
       <Navbar
         currentUser={currentUser}
+        simulatedTeacher={simulatedTeacher}
+        dbConnected={Boolean(dbStatus?.ok)}
+        onExitSimulation={() => setSimulatedTeacher(null)}
         onLogout={handleLogout}
-        onResetDB={handleResetDB}
-        onSwitchUserPrompt={handleLogout}
-        onGoogleLoginSuccess={handleLogin}
       />
 
-      {/* Futuristic HUD Toast Notification */}
       {toastMessage && (
         <div className="fixed top-20 right-4 z-50 animate-bounce">
           <div className="flex items-center gap-2.5 px-4 py-3 cyber-glass-card text-zinc-100 text-xs font-mono font-semibold rounded-2xl shadow-2xl border border-zinc-700">
@@ -209,9 +245,8 @@ export default function App() {
         </div>
       )}
 
-      {/* Main View Area */}
       <main className="flex-1">
-        {isLoading ? (
+        {!authReady || isLoadingData ? (
           <div className="flex flex-col items-center justify-center min-h-[60vh] space-y-4">
             <div className="relative">
               <div className="w-12 h-12 border-2 border-zinc-800 border-t-zinc-200 rounded-full animate-spin" />
@@ -220,23 +255,17 @@ export default function App() {
               </div>
             </div>
             <p className="font-mono text-xs text-zinc-400 uppercase tracking-widest">
-              [SISTEMA // CONECTANDO AO GOOGLE CLOUD FIRESTORE...]
+              [SISTEMA // SINCRONIZANDO GOOGLE CLOUD FIRESTORE...]
             </p>
           </div>
-        ) : !currentUser ? (
-          /* Login Screen */
-          <LoginView
-            onLoginSuccess={handleLogin}
-            registeredTeachers={teachersList}
-            onResetDB={handleResetDB}
-          />
-        ) : currentUser.role === 'diretor' ? (
-          /* Director Dashboard */
+        ) : !effectiveUser ? (
+          <LoginView dbStatus={dbStatus} />
+        ) : effectiveUser.role === 'diretor' ? (
           <DirectorDashboard
-            currentUser={currentUser}
+            currentUser={effectiveUser}
             questions={questions}
             answers={answers}
-            teachers={teachersList}
+            teachers={teachers}
             classes={classes}
             onAddQuestion={handleAddQuestion}
             onDeleteQuestion={handleDeleteQuestion}
@@ -245,11 +274,12 @@ export default function App() {
             onAddClass={handleAddClass}
             onDeleteClass={handleDeleteClass}
             onSimulateLoginAsTeacher={handleSimulateLoginAsTeacher}
+            onSeedDatabase={handleSeedDatabase}
+            onResetDatabase={handleResetDatabase}
           />
         ) : (
-          /* Teacher Dashboard */
           <TeacherDashboard
-            currentUser={currentUser}
+            currentUser={effectiveUser}
             questions={questions}
             classes={classes}
             teacherAnswers={teacherAnswers}
@@ -258,5 +288,13 @@ export default function App() {
         )}
       </main>
     </div>
+  );
+}
+
+export default function App() {
+  return (
+    <ErrorBoundary>
+      <PortalApp />
+    </ErrorBoundary>
   );
 }
