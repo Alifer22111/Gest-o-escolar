@@ -1,4 +1,3 @@
-import './index.css';
 import { onAuthStateChanged } from 'firebase/auth';
 import { Unsubscribe } from 'firebase/firestore';
 import {
