@@ -1,0 +1,6 @@
+{
+  "name": "Gestão Escolar & Diagnóstico Pedagógico",
+  "description": "Sistema integrado de avaliação escolar com banco de dados em nuvem Firebase Firestore para Diretoria e Professores.",
+  "permissions": [],
+  "capabilities": []
+}

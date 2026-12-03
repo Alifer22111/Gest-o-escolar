@@ -1,0 +1,65 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-\\.]+$');
+    }
+
+    function isValidUser(data) {
+      return data.id is string && data.id.size() <= 128 &&
+             data.name is string && data.name.size() <= 150 &&
+             data.email is string && data.email.size() <= 150 &&
+             data.role in ['diretor', 'professor'];
+    }
+
+    function isValidQuestion(data) {
+      return data.id is string && data.id.size() <= 128 &&
+             data.title is string && data.title.size() <= 500 &&
+             data.category is string && data.category.size() <= 100 &&
+             data.type in ['text', 'rating', 'boolean', 'multiple'];
+    }
+
+    function isValidAnswer(data) {
+      return data.id is string && data.id.size() <= 128 &&
+             data.questionId is string && data.questionId.size() <= 128 &&
+             data.teacherEmail is string && data.teacherEmail.size() <= 150 &&
+             data.targetClass is string && data.targetClass.size() <= 100;
+    }
+
+    function isValidClass(data) {
+      return data.id is string && data.id.size() <= 128 &&
+             data.name is string && data.name.size() <= 100 &&
+             data.shift in ['Manhã', 'Tarde', 'Noite', 'Integral'];
+    }
+
+    // Global Catch-all Deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    match /users/{userId} {
+      allow read: if isValidId(userId);
+      allow create, update: if isValidId(userId) && isValidUser(request.resource.data);
+      allow delete: if isValidId(userId);
+    }
+
+    match /questions/{questionId} {
+      allow read: if isValidId(questionId);
+      allow create, update: if isValidId(questionId) && isValidQuestion(request.resource.data);
+      allow delete: if isValidId(questionId);
+    }
+
+    match /answers/{answerId} {
+      allow read: if isValidId(answerId);
+      allow create, update: if isValidId(answerId) && isValidAnswer(request.resource.data);
+      allow delete: if isValidId(answerId);
+    }
+
+    match /classes/{classId} {
+      allow read: if isValidId(classId);
+      allow create, update: if isValidId(classId) && isValidClass(request.resource.data);
+      allow delete: if isValidId(classId);
+    }
+  }
+}

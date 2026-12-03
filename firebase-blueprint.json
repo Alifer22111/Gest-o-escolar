@@ -1,0 +1,221 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Usuário do sistema escolar (Diretoria ou Professor).",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Identificador único do usuário.",
+          "maxLength": 128
+        },
+        "name": {
+          "type": "string",
+          "description": "Nome completo do usuário.",
+          "maxLength": 150
+        },
+        "email": {
+          "type": "string",
+          "description": "Email institucional ou pessoal do usuário.",
+          "maxLength": 150
+        },
+        "role": {
+          "type": "string",
+          "enum": ["diretor", "professor"],
+          "description": "Função ou nível de acesso."
+        },
+        "password": {
+          "type": "string",
+          "description": "Senha de acesso interno.",
+          "maxLength": 100
+        },
+        "salas": {
+          "type": "array",
+          "description": "Lista de turmas atribuídas ao professor."
+        },
+        "subject": {
+          "type": "string",
+          "description": "Disciplina ministrada pelo professor.",
+          "maxLength": 100
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Data ISO de criação do usuário."
+        }
+      },
+      "required": ["id", "name", "email", "role", "createdAt"]
+    },
+    "Question": {
+      "title": "Question",
+      "description": "Questão avaliativa formulada pela Diretoria.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Identificador único da questão.",
+          "maxLength": 128
+        },
+        "title": {
+          "type": "string",
+          "description": "Título/enunciado da questão.",
+          "maxLength": 500
+        },
+        "description": {
+          "type": "string",
+          "description": "Orientações ou descrição detalhada da questão.",
+          "maxLength": 1000
+        },
+        "category": {
+          "type": "string",
+          "description": "Categoria da questão (Infraestrutura, Pedagógico, etc).",
+          "maxLength": 100
+        },
+        "targetClass": {
+          "type": "string",
+          "description": "Turma alvo ou 'all'.",
+          "maxLength": 100
+        },
+        "type": {
+          "type": "string",
+          "enum": ["text", "rating", "boolean", "multiple"],
+          "description": "Tipo de resposta esperado."
+        },
+        "options": {
+          "type": "array",
+          "description": "Opções de múltipla escolha se aplicável."
+        },
+        "required": {
+          "type": "boolean",
+          "description": "Se a resposta é obrigatória."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Data ISO de criação."
+        },
+        "createdBy": {
+          "type": "string",
+          "description": "Identificador de quem criou a questão.",
+          "maxLength": 128
+        }
+      },
+      "required": ["id", "title", "category", "targetClass", "type", "required", "createdAt", "createdBy"]
+    },
+    "Answer": {
+      "title": "Answer",
+      "description": "Diagnóstico ou resposta enviada pelo professor.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Identificador único da resposta.",
+          "maxLength": 128
+        },
+        "questionId": {
+          "type": "string",
+          "description": "ID da questão respondida.",
+          "maxLength": 128
+        },
+        "questionTitle": {
+          "type": "string",
+          "description": "Título da questão respondida.",
+          "maxLength": 500
+        },
+        "questionType": {
+          "type": "string",
+          "enum": ["text", "rating", "boolean", "multiple"],
+          "description": "Tipo da questão."
+        },
+        "questionCategory": {
+          "type": "string",
+          "description": "Categoria da questão.",
+          "maxLength": 100
+        },
+        "teacherId": {
+          "type": "string",
+          "description": "ID do docente que respondeu.",
+          "maxLength": 128
+        },
+        "teacherName": {
+          "type": "string",
+          "description": "Nome do docente.",
+          "maxLength": 150
+        },
+        "teacherEmail": {
+          "type": "string",
+          "description": "E-mail institucional/pessoal do docente.",
+          "maxLength": 150
+        },
+        "targetClass": {
+          "type": "string",
+          "description": "Turma à qual a resposta se refere.",
+          "maxLength": 100
+        },
+        "value": {
+          "type": "string",
+          "description": "Conteúdo avaliativo registrado."
+        },
+        "comment": {
+          "type": "string",
+          "description": "Comentário ou observação adicional.",
+          "maxLength": 2000
+        },
+        "submittedAt": {
+          "type": "string",
+          "description": "Data de submissão ISO."
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Data de atualização ISO."
+        }
+      },
+      "required": ["id", "questionId", "questionTitle", "questionType", "teacherId", "teacherName", "teacherEmail", "targetClass", "submittedAt", "updatedAt"]
+    },
+    "ClassRoom": {
+      "title": "ClassRoom",
+      "description": "Turma ou sala escolar gerenciada.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Identificador da sala/turma.",
+          "maxLength": 128
+        },
+        "name": {
+          "type": "string",
+          "description": "Nome da sala (ex: 6º Ano A).",
+          "maxLength": 100
+        },
+        "shift": {
+          "type": "string",
+          "enum": ["Manhã", "Tarde", "Noite", "Integral"],
+          "description": "Turno da turma."
+        },
+        "roomNumber": {
+          "type": "string",
+          "description": "Local físico ou identificador da sala.",
+          "maxLength": 100
+        }
+      },
+      "required": ["id", "name", "shift"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "Armazenamento dos usuários escolares com credenciais e papéis."
+    },
+    "/questions/{questionId}": {
+      "schema": "Question",
+      "description": "Banco de questões de avaliação escolar formuladas pela gestão."
+    },
+    "/answers/{answerId}": {
+      "schema": "Answer",
+      "description": "Banco de respostas e diagnósticos preenchidos pelos docentes."
+    },
+    "/classes/{classId}": {
+      "schema": "ClassRoom",
+      "description": "Banco de turmas e salas escolares ativas."
+    }
+  }
+}
