@@ -16,5 +16,6 @@
     "noUnusedParameters": false,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["src", "firebase-applet-config.json"]
+  "include": ["vite.config.ts", "firestore.rules.test.ts", "firebase-applet-config.json"]
 }
+
